@@ -27,7 +27,7 @@ Notebooks use relative paths (`../data/raw/...`), so open them from inside the r
 2. **The test part is scored once**, at the end, for the final numbers. Never use it to choose anything. Cross-validation (5 folds, `random_state=0`) runs on the training part only.
 3. Fit everything that learns from data (encoders, spline knots, smearing factor) inside each training fold.
 4. Inputs of all five models: `carat`, `cut`, `color`, `clarity`. See `eda/MODEL_DECISION.md` for what M1–M5 are and why.
-5. AI tools are references only: understand and rewrite what you commit; the AI-drafted notes in `eda/` must be reworked by the team.
+5. Everyone must be able to explain the code and text they commit (the lab grades this), so read and run a notebook before building on it.
 
 ## Who does what
 | Person | Part |
