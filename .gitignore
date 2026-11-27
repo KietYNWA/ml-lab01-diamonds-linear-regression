@@ -1,0 +1,19 @@
+# Course material, lab handout and proposal are kept out of the repo
+ML/
+docs/
+Lab*.pdf
+.claude/
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv*/
+.env
+
+# Local artefacts
+.DS_Store
+*.log
+*.runlog
+data/raw/_openml_cache/

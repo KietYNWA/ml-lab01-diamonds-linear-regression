@@ -1,0 +1,51 @@
+# Model decision (Step 1b)
+
+> **Note on authorship.** `02_Model_selection.ipynb` and this summary were drafted with an AI assistant as a starting point. The lab allows AI tools only as a reference, so the team must rerun the notebook, understand it, rework it, and rewrite this summary in its own words.
+
+Every number below comes from the outputs of `02_Model_selection.ipynb` (Run All to reproduce).
+
+## How the choice was made
+- Same cleaning as the EDA (53,772 rows). One 80/20 split with seed 20261127: 43,017 training rows, 10,755 test rows.
+- **Keep this split for the final evaluation.** The final test must use the same split (seed 20261127, same cleaning and permutation). A different 80/20 split would put rows that were cross-validated during selection into its test part and make the final numbers optimistic.
+- **The test part was never scored.** Everything below is 5-fold cross-validation on the training part, on shared folds. Earlier quick probes looked at a different split (seed 42), so do not reuse seed 42 for the final test.
+- Score: CV RMSE of log(price) (mean and standard error over folds), plus CV MAE in dollars and MAPE. The Duan smearing factor (Duan 1983) is fitted inside each training fold.
+- Rule fixed before running: among candidates within one standard error of the best, take the one with the fewest parameters (the "one-standard-error rule", Hastie, Tibshirani and Friedman, *The Elements of Statistical Learning*, section 7.10; check the wording against the book).
+- Added after the first results (a forking-paths risk, see also Cawley and Talbot 2010 on over-fitting the selection criterion): the candidate list for the carat term was widened (more knots, steps at round carats), and the decision on `depth` and `table` was added because it had never been tested. The final test part is the honest check.
+
+## Result of each decision
+| Decision | Evidence (CV on the training part) | Choice |
+|---|---|---|
+| Response | Raw-price OLS: MAE $851, MAPE 48.6%. Log price with the same integer grades (M2): MAE $458, MAPE 11.6%. Box-Cox power λ = −0.02 (EDA). | log(price) |
+| Grade coding | RMSE(log) 0.1340 with dummies against 0.1466 with integer codes (standard error 0.0007 for M2). | dummy variables |
+| `depth`, `table` | Straight carat + dummies: 0.1340 with or without them. On the richest design: 0.1160 with, 0.1162 without. Forward and backward selection by AIC and BIC (textbook section 8.4) keep only carat, cut, color, clarity. | left out |
+| Carat form | Straight 0.1340; cubic 0.1265; spline with 12 / 20 / 30 / 40 / 60 knots: 0.1203 / 0.1193 / 0.1185 / 0.1183 / 0.1182. Steps at every 0.1 carat on a cubic: 0.1190. | cubic spline in log(carat), 30 knots |
+| Interactions | None 0.1185; carat × cut 0.1162; carat × clarity 0.1180; carat × color 0.1185; clarity + cut + color 0.1157. | carat × cut only |
+| Regularisation | Ridge on the richest design: same CV RMSE as OLS (0.1157), gap between training and CV error 0.0003. | not used |
+| x, y, z | Adding log(x·y·z): 0.1159; adding x, y, z: 0.1156; against 0.1162 without. The best gain (0.0006) is about one unpaired standard error, so this is borderline for the rule; it is practically tiny and the dollar MAE hardly moves ($356 and $359 against $358). | left out |
+
+## The five models that follow (inputs: carat, cut, color, clarity)
+| # | Model | CV RMSE(log) | CV MAE | CV MAPE |
+|---|---|---|---|---|
+| M1 | OLS on raw price, integer grades | not defined | $851 | 48.6% |
+| M2 | log price on log carat, integer grades | 0.1466 | $458 | 11.6% |
+| M3 | M2 with dummy grades | 0.1340 | $399 | 10.6% |
+| M4 | M3 with a 30-knot cubic spline in log carat | 0.1185 | $360 | 9.3% |
+| M5 | M4 plus carat × cut | 0.1162 | $358 | 9.1% |
+
+## How solid it is
+- **Paired differences** between consecutive models (mean, paired standard error, folds improved): M2→M3 0.0126 (0.0003, 5 of 5); M3→M4 0.0154 (0.0002, 5 of 5); M4→M5 0.0024 (0.0001, 5 of 5); cubic polynomial → 30-knot spline 0.0079 (0.0002, 5 of 5); 30 → 60 knots 0.0003 (0.0001): a visible but practically tiny gain for 30 more parameters.
+- **Stability:** five different fold shuffles change every score by 0.0001 or less and keep the same order.
+- **Cross-check:** AIC and BIC (in-sample) fall at every step of the ladder; forward and backward selection by AIC and BIC end with the same four variables.
+- **Calibration:** without the Duan smearing factor the total predicted price is 0.8% too low; with it, 0.15%. By price decile the ratio predicted/actual runs from 1.07 (cheapest) to 0.97 (most expensive); MAPE 7% to 11%.
+- **Prediction interval (95%):** one pair of residual quantiles covers 95.0% overall but only 90.7% in the most expensive decile; quantiles computed within five bands of the predicted value cover 93.6% to 96.2% in every decile (overall 94.9%).
+- **Influence:** the largest Cook's distance is 0.035; no row dominates the fit. The most influential rows are small stones of cut Fair.
+- **Sensitivity:** each variant is a filter of the training part only (the test part is not touched). Dropping the 49 training rows with inconsistent measurements lowers all scores slightly (M3 0.1335, M4 0.1180, M5 0.1156) and changes no order; dropping the cheapest and most expensive 1% of rows changes none (0.1340 / 0.1180 / 0.1156); adding back the 116 removed duplicates that copy a training row changes none (0.1342 / 0.1188 / 0.1164). No source calls the duplicates errors (they may be separate listings), so removing them is a choice that this check shows to be harmless.
+- **Fuller alternative to carat × cut** (a separate spline per cut): not better (0.1173 with 12 knots, 0.1165 with 30 knots, with far more parameters).
+
+## Caveats
+- One split. The final numbers must come from fitting on the training part and scoring once on the test part, where the ranking may differ.
+- The interaction columns use the straight log-carat slope, not the spline.
+- The EDA runs on the training part by default (`USE_TRAIN_ONLY = True`); the cleaning rules and the consistency checks use all rows but not the target.
+- The prices run from $326 to $18,823 (ggplot2 documentation). Nothing we found says whether the top is a cap; we only observe that the model over-predicts the cheapest and under-predicts the most expensive stones by a few percent. Do not extrapolate beyond this range.
+- The `cut` order (Fair to Ideal) is the dataset's own ordering, not an official grading scale.
+- A 30-knot spline has about 30 basis coefficients that mean nothing one by one, so M4 and M5 are read through the what-if curve and the carat block is tested jointly. Alternative: a degree-3 polynomial as M4 (clearly worse: 0.1265), with the spline as a sensitivity check.
