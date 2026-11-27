@@ -1,0 +1,10 @@
+# Starting list for the notebooks in eda/. Đức owns this file: add what your part needs.
+numpy>=1.26
+pandas>=2.1
+matplotlib>=3.6
+scikit-learn>=1.4
+jupyterlab>=4.0
+# Add later (inference tables, saved models, app):
+# statsmodels
+# joblib
+# streamlit
