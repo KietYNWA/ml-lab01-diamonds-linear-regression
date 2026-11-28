@@ -1,0 +1,137 @@
+"""Shared code for Lab 01: the cleaned train/test data, the folds and the metrics.
+
+Every notebook and script takes its data from here, so the cleaning rules and the
+split exist in exactly one place.
+
+    from common import load_train, load_test, LEVELS, folds, metrics
+
+Command line (run from anywhere):
+    python common.py          rebuild data/processed/ from data/raw/ and write the two files
+    python common.py check    rebuild in memory and compare with the files on disk (writes nothing)
+
+Rules (see README.md):
+    * Never clean or split the data in a notebook. Use load_train() and load_test().
+    * load_test() appears only in the last cell of a notebook, after everything else is fixed.
+    * Use folds() for cross-validation, so every model sees the same folds.
+"""
+from pathlib import Path
+import sys
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import KFold
+
+ROOT = Path(__file__).resolve().parent
+RAW_CSV = ROOT / "data" / "raw" / "diamonds_openml_42225.csv"
+TRAIN_CSV = ROOT / "data" / "processed" / "diamonds_train.csv"
+TEST_CSV = ROOT / "data" / "processed" / "diamonds_test.csv"
+
+SPLIT_SEED = 20261127      # one split for the whole project
+FOLD_SEED = 0              # cross-validation folds on the training part
+N_FOLDS = 5
+
+# Row counts, checked every time the data is rebuilt.
+N_RAW, N_CLEAN, N_TRAIN, N_TEST = 53940, 53772, 43017, 10755
+
+# Levels of the three ordered grades, worst to best. The integer codes 0, 1, 2... follow this order.
+LEVELS = {
+    "cut":     ["Fair", "Good", "Very Good", "Premium", "Ideal"],
+    "color":   ["J", "I", "H", "G", "F", "E", "D"],
+    "clarity": ["I1", "SI2", "SI1", "VS2", "VS1", "VVS2", "VVS1", "IF"],
+}
+
+
+# ----------------------------------------------------------------------------- data
+def load_raw():
+    """The raw file, exactly as downloaded."""
+    return pd.read_csv(RAW_CSV)
+
+
+def masks(raw):
+    """Boolean masks of the three kinds of rows that are removed: duplicates, zero-size rows, oversized rows."""
+    dup = raw.duplicated()                                    # repeats an earlier row exactly
+    zero = (raw[["x", "y", "z"]] == 0).any(axis=1)            # x, y or z equal to 0
+    big = (raw.y > 20) | (raw.z > 20)                         # dimension far above the largest x
+    return dup, zero, big
+
+
+def clean(raw):
+    """The raw rows that stay after removing duplicates, zero-size rows and oversized rows."""
+    dup, zero, big = masks(raw)
+    return raw[~(dup | zero | big)].reset_index(drop=True)
+
+
+def split(df):
+    """Split the cleaned rows 80/20: the first 80% of one seeded permutation (sorted) is the training part."""
+    perm = np.random.RandomState(SPLIT_SEED).permutation(len(df))
+    n_train = int(0.8 * len(df))
+    return (df.iloc[np.sort(perm[:n_train])].reset_index(drop=True),
+            df.iloc[np.sort(perm[n_train:])].reset_index(drop=True))
+
+
+def build():
+    """Raw file to (train, test), with checks. Nothing is written."""
+    raw = load_raw()
+    df = clean(raw)
+    train, test = split(df)
+    assert (len(raw), len(df), len(train), len(test)) == (N_RAW, N_CLEAN, N_TRAIN, N_TEST), "row counts changed"
+    assert round(train.price.mean()) == 3914 and round(test.price.mean()) == 4001, "split changed"
+    return train, test
+
+
+def prepare():
+    """Write data/processed/diamonds_train.csv and diamonds_test.csv from the raw file."""
+    train, test = build()
+    TRAIN_CSV.parent.mkdir(parents=True, exist_ok=True)
+    train.to_csv(TRAIN_CSV, index=False)
+    test.to_csv(TEST_CSV, index=False)
+    return train, test
+
+
+def check():
+    """Rebuild in memory and require the files on disk to be identical. Raises AssertionError if not."""
+    train, test = build()
+    pd.testing.assert_frame_equal(train, load_train(), check_exact=True)
+    pd.testing.assert_frame_equal(test, load_test(), check_exact=True)
+
+
+def load_train():
+    """The training part (43,017 rows)."""
+    return pd.read_csv(TRAIN_CSV)
+
+
+def load_test():
+    """The test part (10,755 rows). Call it only in the last cell of a notebook."""
+    return pd.read_csv(TEST_CSV)
+
+
+def folds():
+    """The shared 5 folds as (train_index, validation_index) pairs of positions in the training part."""
+    return list(KFold(N_FOLDS, shuffle=True, random_state=FOLD_SEED).split(np.arange(N_TRAIN)))
+
+
+# ----------------------------------------------------------------------------- metrics
+def metrics(y, p):
+    """MAE and RMSE in the unit of y, R2 (no unit) and MAPE (percent). y and p are in dollars."""
+    y, p = np.asarray(y, dtype=float), np.asarray(p, dtype=float)
+    return dict(MAE=np.mean(np.abs(y - p)), RMSE=np.sqrt(np.mean((y - p) ** 2)),
+                R2=1 - np.sum((y - p) ** 2) / np.sum((y - y.mean()) ** 2), MAPE=np.mean(np.abs(y - p) / y) * 100)
+
+
+def smearing_factor(residuals):
+    """Duan (1983) factor that turns exp(prediction of log price) into a prediction of price.
+
+    residuals are y_log - fitted_log on the training rows of ONE fold, so compute it inside each fold.
+    """
+    return float(np.mean(np.exp(np.asarray(residuals, dtype=float))))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["check"]:
+        check()
+        print("OK: data/processed/ matches a fresh build from data/raw/")
+    elif len(sys.argv) == 1:
+        tr, te = prepare()
+        print(f"wrote {TRAIN_CSV.relative_to(ROOT)} ({len(tr)} rows) and {TEST_CSV.relative_to(ROOT)} ({len(te)} rows)")
+    else:
+        sys.exit(__doc__)
