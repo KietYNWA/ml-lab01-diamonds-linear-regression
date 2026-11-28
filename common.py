@@ -10,7 +10,8 @@ Command line (run from anywhere):
     python common.py check    rebuild in memory and compare with the files on disk (writes nothing)
 
 Rules (see README.md):
-    * Never clean or split the data in a notebook. Use load_train() and load_test().
+    * Do not write your own cleaning or split in a notebook. Use load_train() and load_test().
+      (load_raw() and masks() exist only to document the data quality and to check the removed rows.)
     * load_test() appears only in the last cell of a notebook, after everything else is fixed.
     * Use folds() for cross-validation, so every model sees the same folds.
 """
