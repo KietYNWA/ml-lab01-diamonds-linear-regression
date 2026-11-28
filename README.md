@@ -26,9 +26,9 @@ jupyter lab                                           # open a notebook in eda/ 
 Notebooks import `common.py` from the repository root, so open them from inside the repo (`eda/` or `models/`). To rebuild the processed files: `python common.py`; to check that they match a fresh build: `python common.py check`.
 
 ## Rules everyone must follow
-1. **One data set for everything.** Load the data only with `common.load_train()` and `common.load_test()`. Never clean or split the data yourself, and never edit the files in `data/processed/` (they hold 53,772 rows after dropping 146 duplicates, 20 zero-size rows and 3 outliers, split 80/20 with seed 20261127). If a cleaning rule must change, change it in `common.py`, run `python common.py`, and tell everyone.
+1. **One data set for everything.** Take the data from `common.py`: `load_train()` and `load_test()` for modelling. Do not write your own cleaning or split, and never edit the files in `data/processed/`. They hold 53,772 rows (168 of 53,940 are dropped: 146 duplicates, 20 zero-size rows and 3 outliers, with one row counted twice), split 80/20 with seed 20261127. Notebook 01 also uses `load_raw()` and `masks()`, only to document the data quality. If a cleaning rule must change, change it in `common.py`, run `python common.py`, and tell everyone.
 2. **The test part is scored once**, at the end, for the final numbers. `load_test()` appears only in the last cell of a notebook, after everything else is fixed. Never use it to choose anything. Cross-validation runs on the training part only.
-3. Use `common.folds()` for the 5 folds (`random_state=0`), so every model sees the same folds. Fit everything that learns from data (encoders, spline knots, smearing factor) inside each training fold.
+3. Use `common.folds()` for the 5 folds on the training part (`random_state=0`), so every model sees the same folds. Fit everything that learns from data (encoders, spline knots, smearing factor) inside each training fold.
 4. Inputs of all five models: `carat`, `cut`, `color`, `clarity`. See `eda/MODEL_DECISION.md` for what M1–M5 are and why.
 5. Everyone must be able to explain the code and text they commit (the lab grades this), so read and run a notebook before building on it.
 
@@ -36,7 +36,7 @@ Notebooks import `common.py` from the repository root, so open them from inside 
 | Person | Part |
 |---|---|
 | Dương Anh Kiệt | Cleaning, EDA, M1, main report (Problem, Data, integration) |
-| Nguyễn Quang Vinh | Shared module `common.py` (first version written: data, folds, metrics, smearing; Vinh reviews it and adds the pipeline and CV helpers), M3, Evaluation section |
+| Nguyễn Quang Vinh | Shared module `common.py` (first version written by Kiệt: data, folds, metrics, smearing; Vinh is asked to read it and add the pipeline and CV helpers), M3, Evaluation section |
 | Trần Vinh Quang | M4, Streamlit app, Application section |
 | Tạ Văn Đức | M5, demo video, `requirements.txt`, packaging checklist, Conclusion, References |
 | Lê Đình Minh Quân | M2, final read-through of the report |

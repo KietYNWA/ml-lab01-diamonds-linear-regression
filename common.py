@@ -1,7 +1,7 @@
 """Shared code for Lab 01: the cleaned train/test data, the folds and the metrics.
 
-Every notebook and script takes its data from here, so the cleaning rules and the
-split exist in exactly one place.
+Notebooks and scripts take their data from here, so the cleaning rules and the split are
+defined in one place.
 
     from common import load_train, load_test, LEVELS, folds, metrics
 
@@ -89,7 +89,10 @@ def prepare():
 
 
 def check():
-    """Rebuild in memory and require the files on disk to be identical. Raises AssertionError if not."""
+    """Rebuild in memory and require the files on disk to be identical.
+
+    Raises AssertionError if they differ, and FileNotFoundError if data/processed/ has not been made yet.
+    """
     train, test = build()
     pd.testing.assert_frame_equal(train, load_train(), check_exact=True)
     pd.testing.assert_frame_equal(test, load_test(), check_exact=True)
