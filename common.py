@@ -83,8 +83,8 @@ def prepare():
     """Write data/processed/diamonds_train.csv and diamonds_test.csv from the raw file."""
     train, test = build()
     TRAIN_CSV.parent.mkdir(parents=True, exist_ok=True)
-    train.to_csv(TRAIN_CSV, index=False)
-    test.to_csv(TEST_CSV, index=False)
+    train.to_csv(TRAIN_CSV, index=False, lineterminator="\n")      # same bytes on Windows and Linux
+    test.to_csv(TEST_CSV, index=False, lineterminator="\n")
     return train, test
 
 
