@@ -3,8 +3,8 @@
 Every number below comes from the outputs of `02_Model_selection.ipynb`. The dollar-scale table comes from its section 10b, and the F tests from its section 10c.
 
 ## How the choice was made
-- Same cleaning as the EDA (53,772 rows). One 80/20 split with seed 20261127: 43,017 training rows, 10,755 test rows.
-- **Keep this split for the final evaluation.** The final test must use the same split (seed 20261127, same cleaning and permutation). A different 80/20 split would put rows that were cross-validated during selection into its test part and make the final numbers optimistic.
+- Same cleaning as the EDA (53,772 rows). One 80/20 split with seed 20261127: 43,017 training rows, 10,755 test rows. The two parts are stored in `data/processed/` and loaded with `common.load_train()` and `load_test()`.
+- **Keep this split for the final evaluation.** The final test must use the same split: load it with `common.load_test()`. A different 80/20 split would put rows that were cross-validated during selection into its test part and make the final numbers optimistic.
 - **The test part was never scored.** Everything below is 5-fold cross-validation on the training part, on shared folds. Earlier quick probes looked at a different split (seed 42), so do not reuse seed 42 for the final test.
 - Score: CV RMSE of log(price) (mean and standard error over folds), plus CV MAE in dollars and MAPE. The Duan smearing factor (Duan 1983) is fitted inside each training fold.
 - Rule fixed before running: among candidates within one standard error of the best, take the one with the fewest parameters (the "one-standard-error rule", Hastie, Tibshirani and Friedman, *The Elements of Statistical Learning*, section 7.10; check the wording against the book).
