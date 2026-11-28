@@ -8,10 +8,11 @@ Predict the price of a diamond (USD) from `carat`, `cut`, `color`, `clarity` wit
 | `data/raw/diamonds_openml_42225.csv` | Raw data, never edited |
 | `eda/01_EDA_diamonds.ipynb` | EDA (training part only). Owner: Kiệt |
 | `eda/02_Model_selection.ipynb` | How the five models were chosen (cross-validation on the training part) |
+| `models/M1_raw_price_ols.ipynb`, `models/results/m1.json` | M1 (OLS on raw price): fit, diagnostics, CV, test score (scored once), results file for the report. Owner: Kiệt |
 | `eda/EDA_findings.md`, `eda/MODEL_DECISION.md` | Short summaries with the numbers; read these first |
 | `requirements.txt` | Python packages |
 
-Planned (create when you start your part): `common.py` (shared code, Vinh), `models/` (one notebook per model), `app.py` (Streamlit app, Quang), `report/`.
+Planned (create when you start your part): `common.py` (shared code, Vinh), the other model notebooks in `models/` (one notebook per model, same layout as M1), `app.py` (Streamlit app, Quang), `report/`.
 Only `common.py` and `app.py` are Python files; everything else is a notebook.
 
 ## Run it
