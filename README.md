@@ -6,13 +6,15 @@ Predict the price of a diamond (USD) from `carat`, `cut`, `color`, `clarity` wit
 | Path | What |
 |---|---|
 | `data/raw/diamonds_openml_42225.csv` | Raw data, never edited |
+| `data/processed/diamonds_train.csv`, `diamonds_test.csv` | The cleaned data, already split 80/20 (43,017 and 10,755 rows). Made by `python common.py`, never edited by hand |
+| `common.py` | Shared code: loads the train and test files, the folds, the metrics, the Duan factor |
 | `eda/01_EDA_diamonds.ipynb` | EDA (training part only). Owner: Kiệt |
 | `eda/02_Model_selection.ipynb` | How the five models were chosen (cross-validation on the training part) |
 | `models/M1_raw_price_ols.ipynb`, `models/results/m1.json` | M1 (OLS on raw price): fit, diagnostics, CV, test score (scored once), results file for the report. Owner: Kiệt |
 | `eda/EDA_findings.md`, `eda/MODEL_DECISION.md` | Short summaries with the numbers; read these first |
 | `requirements.txt` | Python packages |
 
-Planned (create when you start your part): `common.py` (shared code, Vinh), the other model notebooks in `models/` (one notebook per model, same layout as M1), `app.py` (Streamlit app, Quang), `report/`.
+Planned (create when you start your part): the other model notebooks in `models/` (one notebook per model, same layout as M1), `app.py` (Streamlit app, Quang).
 Only `common.py` and `app.py` are Python files; everything else is a notebook.
 
 ## Run it
@@ -21,12 +23,12 @@ python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\ac
 pip install -r requirements.txt
 jupyter lab                                           # open a notebook in eda/ and Run All
 ```
-Notebooks use relative paths (`../data/raw/...`), so open them from inside the repo.
+Notebooks import `common.py` from the repository root, so open them from inside the repo (`eda/` or `models/`). To rebuild the processed files: `python common.py`; to check that they match a fresh build: `python common.py check`.
 
 ## Rules everyone must follow
-1. **One split for everything.** Clean the data as in notebook 01 (drop 146 duplicates, 20 zero-size rows, 3 outliers → 53,772 rows), then split 80/20 with `np.random.RandomState(20261127).permutation`; training = first 80% of that permutation, sorted. Do not use any other seed or split.
-2. **The test part is scored once**, at the end, for the final numbers. Never use it to choose anything. Cross-validation (5 folds, `random_state=0`) runs on the training part only.
-3. Fit everything that learns from data (encoders, spline knots, smearing factor) inside each training fold.
+1. **One data set for everything.** Load the data only with `common.load_train()` and `common.load_test()`. Never clean or split the data yourself, and never edit the files in `data/processed/` (they hold 53,772 rows after dropping 146 duplicates, 20 zero-size rows and 3 outliers, split 80/20 with seed 20261127). If a cleaning rule must change, change it in `common.py`, run `python common.py`, and tell everyone.
+2. **The test part is scored once**, at the end, for the final numbers. `load_test()` appears only in the last cell of a notebook, after everything else is fixed. Never use it to choose anything. Cross-validation runs on the training part only.
+3. Use `common.folds()` for the 5 folds (`random_state=0`), so every model sees the same folds. Fit everything that learns from data (encoders, spline knots, smearing factor) inside each training fold.
 4. Inputs of all five models: `carat`, `cut`, `color`, `clarity`. See `eda/MODEL_DECISION.md` for what M1–M5 are and why.
 5. Everyone must be able to explain the code and text they commit (the lab grades this), so read and run a notebook before building on it.
 
@@ -34,7 +36,7 @@ Notebooks use relative paths (`../data/raw/...`), so open them from inside the r
 | Person | Part |
 |---|---|
 | Dương Anh Kiệt | Cleaning, EDA, M1, main report (Problem, Data, integration) |
-| Nguyễn Quang Vinh | Shared module `common.py` (split, pipeline, metrics, smearing), M3, Evaluation section |
+| Nguyễn Quang Vinh | Shared module `common.py` (first version written: data, folds, metrics, smearing; Vinh reviews it and adds the pipeline and CV helpers), M3, Evaluation section |
 | Trần Vinh Quang | M4, Streamlit app, Application section |
 | Tạ Văn Đức | M5, demo video, `requirements.txt`, packaging checklist, Conclusion, References |
 | Lê Đình Minh Quân | M2, final read-through of the report |
