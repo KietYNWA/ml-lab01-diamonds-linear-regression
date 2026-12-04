@@ -130,6 +130,76 @@ def smearing_factor(residuals):
     return float(np.mean(np.exp(np.asarray(residuals, dtype=float))))
 
 
+# ----------------------------------------------------------------------------- shared model helpers
+# Pipelines receive the original feature columns, not a pre-fitted design matrix.
+FEATURES = ["carat", "cut", "color", "clarity"]
+
+
+def make_linear_pipeline(grade_encoding="dummy", log_carat=True):
+    """OLS pipeline for M1/M2/M3; fixed grade order, fit centering within each fold."""
+    from sklearn.compose import ColumnTransformer
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import FunctionTransformer, StandardScaler, OneHotEncoder, OrdinalEncoder
+    from sklearn.linear_model import LinearRegression
+    categories = list(LEVELS.values())
+    if grade_encoding == "dummy":
+        grade = OneHotEncoder(categories=categories, drop="first", sparse_output=False)
+    elif grade_encoding == "ordinal":
+        grade = OrdinalEncoder(categories=categories)
+    else:
+        raise ValueError("grade_encoding must be dummy or ordinal")
+    carat = Pipeline([("log", FunctionTransformer(np.log)),
+                      ("center", StandardScaler(with_std=False))]) if log_carat else "passthrough"
+    prep = ColumnTransformer([("carat", carat, ["carat"]),
+                              ("grade", grade, list(LEVELS))])
+    return Pipeline([("prep", prep), ("ols", LinearRegression())])
+
+
+def fit_pipeline(pipeline, frame, log_target=True):
+    """Fit a fresh clone, including any preprocessing and training-only smearing."""
+    from sklearn.base import clone
+    x = frame[FEATURES]
+    y = frame.price.to_numpy(dtype=float)
+    target = np.log(y) if log_target else y
+    fitted = clone(pipeline).fit(x, target)
+    factor = smearing_factor(target - fitted.predict(x)) if log_target else 1.0
+    return {"pipeline": fitted, "log_target": log_target, "smearing": factor}
+
+
+def predict_usd(model, frame):
+    """Predict USD from raw feature columns, using a fitted model bundle."""
+    p = model["pipeline"].predict(frame[FEATURES])
+    return np.exp(p) * model["smearing"] if model["log_target"] else p
+
+
+def score_pipeline(model, frame):
+    """Dollar metrics, plus log-scale metrics only for log-target models."""
+    y = frame.price.to_numpy(dtype=float)
+    out = metrics(y, predict_usd(model, frame))
+    if model["log_target"]:
+        m = metrics(np.log(y), model["pipeline"].predict(frame[FEATURES]))
+        out.update(RMSE_log=m["RMSE"], R2_log=m["R2"])
+    return {k: float(v) for k, v in out.items()}
+
+
+def cross_validate_pipeline(pipeline, train, log_target=True):
+    """Shared 5-fold CV; fit every transform/model/smearing factor inside each fold."""
+    assert len(train) == N_TRAIN
+    rows = []
+    oof_usd = np.empty(len(train))
+    oof_raw = np.empty(len(train))
+    for tr, va in folds():
+        model = fit_pipeline(pipeline, train.iloc[tr], log_target)
+        valid = train.iloc[va]
+        rows.append(score_pipeline(model, valid))
+        oof_usd[va] = predict_usd(model, valid)
+        p = model["pipeline"].predict(valid[FEATURES])
+        oof_raw[va] = np.exp(p) if log_target else p
+    scores = pd.DataFrame(rows)
+    summary = pd.DataFrame({"mean": scores.mean(), "std_error": scores.std(ddof=1) / np.sqrt(len(scores))})
+    return scores, summary, oof_usd, oof_raw
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["check"]:
         check()
