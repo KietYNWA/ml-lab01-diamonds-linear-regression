@@ -12,4 +12,6 @@ joblib==1.6.0
 # To open and run the notebooks
 jupyterlab==4.6.6
 
-# Application (app.py): add streamlit, and anything else the app imports, with the exact version once app.py exists.
+# Application
+streamlit==1.68.0
+altair==6.3.0
