@@ -12,10 +12,11 @@ Predict the price of a diamond (USD) from `carat`, `cut`, `color`, `clarity` wit
 | `eda/02_Model_selection.ipynb` | How the five models were chosen (cross-validation on the training part) |
 | `models/M1_raw_price_ols.ipynb`, `models/results/m1.json` | M1 (OLS on raw price): fit, diagnostics, CV, test score (scored once), results file for the report. Owner: Kiệt |
 | `models/M2_log_price_ols.ipynb`, `models/results/m2.json` | M2 (OLS on log price, log carat, integer grades, Duan smearing): same sections as M1, plus the book's three variance tests, AIC/BIC and an interval example. Owner: Quân |
+| `models/M4_log_carat_spline.ipynb`, `models/results/m4.json`, `models/m4.joblib` | M4: log-price OLS with a 30-knot cubic spline in log carat and grade dummies. The notebook includes coefficient inference, diagnostics, a what-if curve, 5-fold CV and the saved test results. Owner: Quang |
 | `eda/EDA_findings.md`, `eda/MODEL_DECISION.md` | Short summaries with the numbers; read these first |
 | `requirements.txt` | Python packages |
 
-Planned (create when you start your part): the notebooks of M3 to M5 in `models/` (one notebook per model, same layout as M1), `app.py` (Streamlit app, Quang).
+Planned: the M3 and M5 notebooks in `models/`, then `app.py` (Streamlit app, Quang).
 Only `common.py` and `app.py` are Python files; everything else is a notebook.
 
 ## Run it
