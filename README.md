@@ -27,6 +27,12 @@ jupyter lab                                           # open a notebook in eda/ 
 ```
 Notebooks import `common.py` from the repository root, so open them from inside the repo (`eda/` or `models/`). To rebuild the processed files: `python common.py`; to check that they match a fresh build: `python common.py check`.
 
+### Reproduce M4
+
+The notebook and the published `models/m4.joblib` use the same environment. With Python 3.12.14, install the pinned packages using `python -m pip install -r requirements.txt`, then start `python -m jupyterlab` from that environment. Open `models/M4_log_carat_spline.ipynb` and choose **Restart Kernel and Run All Cells**.
+
+The pipeline was saved with scikit-learn 1.9.1, SciPy 1.17.1, NumPy 2.4.6, pandas 3.1.2 and joblib 1.6.0. The bundle records these in `bundle["versions"]`. In `models/results/m4.json`, `versions` records the environment of the original held-out evaluation. With this JSON present, Run All checks the saved predictions and cross-validation on training data and reuses the recorded test scores. If the binary is missing, the notebook rebuilds it from the training data.
+
 ## Rules everyone must follow
 1. **One data set for everything.** Take the data from `common.py`: `load_train()` and `load_test()` for modelling. Do not write your own cleaning or split, and never edit the files in `data/processed/`. They hold 53,772 rows (168 of 53,940 are dropped: 146 duplicates, 20 zero-size rows and 3 outliers, with one row counted twice), split 80/20 with seed 20261127. Two notebooks also use `load_raw()` and `masks()`: notebook 01 to document the data quality, and notebook 02 for the check that adds the removed duplicates back. If a cleaning rule must change, change it in `common.py`, run `python common.py`, and tell everyone.
 2. **The test part is scored once**, at the end, for the final numbers. `load_test()` appears only in the last cell of a notebook, after everything else is fixed. Never use it to choose anything. Cross-validation runs on the training part only.
