@@ -1,11 +1,17 @@
-# Starting list for the notebooks in eda/.
-numpy>=1.26
-pandas>=2.1
-matplotlib>=3.6
-scikit-learn>=1.4
-scipy>=1.11
-jupyterlab>=4.0
-# Add later (inference tables, saved models, app):
-# statsmodels
-# joblib
-# streamlit
+# Python 3.11 or newer (pandas 3 needs 3.11+).
+# Exact versions, so every notebook gives the same numbers.
+# Install: python -m venv .venv, activate it, then pip install -r requirements.txt
+
+# Used by common.py and the notebooks in eda/ and models/
+numpy==2.4.6
+pandas==3.1.2
+matplotlib==3.11.2
+scikit-learn==1.9.1
+scipy==1.17.1
+joblib==1.6.0
+
+# To open and run the notebooks
+jupyterlab==4.6.6
+
+# Application (app.py): add streamlit, and anything else the app imports,
+# with the exact version once app.py exists.
