@@ -6,6 +6,7 @@ defined in one place.
     from common import load_train, load_test, LEVELS, folds, metrics, smearing_factor
     from common import (make_linear_pipeline, fit_pipeline, predict_usd,
                         score_pipeline, cross_validate_pipeline)
+    from common import aic_bic, price_scale_criteria     # AIC and BIC of M1 to M5 on one scale
 
 The pipeline helpers support custom sklearn pipelines (including spline preprocessing).
 M1/M2 retain their original notebooks; raw-carat/raw-target options are retained
@@ -22,6 +23,7 @@ Rules (see README.md):
     * Use folds() for cross-validation, so every model sees the same folds.
 """
 from pathlib import Path
+import json
 import sys
 
 import numpy as np
@@ -212,6 +214,44 @@ def cross_validate_pipeline(pipeline, train, log_target=True):
     scores = pd.DataFrame(rows)
     summary = pd.DataFrame({"mean": scores.mean(), "std_error": scores.std(ddof=1) / np.sqrt(len(scores))})
     return scores, summary, oof_usd, oof_raw
+
+
+# ----------------------------------------------------------------------------- information criteria
+def aic_bic(rss, k, n, log_price_sum=0.0):
+    """AIC and BIC as n*log(RSS) + 2k and n*log(RSS) + k*log(n), the convention of the model notebooks.
+
+    Values are only comparable between models with the same response. To put a log-price model
+    on the price scale, pass log_price_sum = sum(log(price)) over the same rows: the change of
+    variable from log(price) to price adds 2*sum(log(price)) to -2*log-likelihood.
+    """
+    base = n * np.log(rss)
+    return base + 2 * k + 2 * log_price_sum, base + k * np.log(n) + 2 * log_price_sum
+
+
+def price_scale_criteria():
+    """AIC and BIC of M1 to M5 on the price scale, read from models/results/. Lower is better.
+
+    M1 models price, the others model log price. Every number is computed on the training part with
+    Gaussian errors, so M1 is only a rough benchmark (its residual variance grows with price).
+    """
+    results = {m: json.loads((ROOT / "models" / "results" / f"{m.lower()}.json").read_text(encoding="utf-8"))
+               for m in ("M1", "M2", "M3", "M4", "M5")}
+    prices = load_train()["price"].to_numpy(dtype=float)
+    n, log_sum = len(prices), float(np.log(prices).sum())
+    rows = {}
+    for name, r in results.items():
+        if "information_criteria" in r:
+            ic = r["information_criteria"]
+            rss, k = ic.get("RSS_usd2", ic.get("RSS_log")), ic["n_params"]
+        else:                                           # M4 stores sigma and the residual degrees of freedom
+            k = n - r["fit"]["df_resid"]
+            rss = r["fit"]["sigma"] ** 2 * r["fit"]["df_resid"]
+        aic, bic = aic_bic(rss, k, n, 0.0 if name == "M1" else log_sum)
+        rows[name] = {"k": int(k), "AIC": aic, "BIC": bic}
+    table = pd.DataFrame(rows).T
+    table["k"] = table["k"].astype(int)
+    table["dAIC"], table["dBIC"] = table["AIC"] - table["AIC"].min(), table["BIC"] - table["BIC"].min()
+    return table
 
 
 if __name__ == "__main__":

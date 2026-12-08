@@ -19,19 +19,29 @@ Predict the price of a diamond (USD) from `carat`, `cut`, `color`, `clarity` wit
 | `eda/EDA_findings.md`, `eda/MODEL_DECISION.md` | Short summaries with the numbers; read these first |
 | `requirements.txt` | Python packages |
 
-Only `common.py` and `app.py` are Python files; everything else is a notebook.
+Only `common.py`, `app.py` and the two files in `tests/` are Python files; everything else is a notebook.
 
 ## Run it
+Linux and macOS (bash):
+```bash
+python3 -m venv .venv-app
+.venv-app/bin/python -m pip install -r requirements.txt
+.venv-app/bin/python -m streamlit run app.py
+```
+Windows (PowerShell):
 ```powershell
 python -m venv .venv-app
 .\.venv-app\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv-app\Scripts\python.exe -m streamlit run app.py
 ```
-Run these commands from the repository root. On macOS/Linux use `.venv-app/bin/python` for the last two commands. To open the notebooks on Windows, run `.\.venv-app\Scripts\python.exe -m jupyterlab` from the same directory.
+Run these commands from the repository root. To open the notebooks, replace `streamlit run app.py` with `jupyterlab` (the last command above, with the same interpreter path). To run the tests, replace it with `unittest discover -s tests`.
 
-**Using the app.** In *Dự đoán*, select M1–M5 and adjust carat, cut, color or clarity to see the predicted USD price. The chart changes carat while holding the three grades fixed. *Khám phá* shows observed prices from the training set. *So sánh mô hình* switches between the saved test scores and mean 5-fold validation scores.
+**Using the app.** In *Predict*, select M1–M5 and adjust carat, cut, color or clarity to see the predicted USD price. By default the chart changes carat while holding the three grades fixed. M2 to M5 also show a 95% prediction interval for one stone (residual quantiles in five price bands, the method of notebook 02, section 13); M1 has none because its raw-price prediction can be negative. *Explore* shows observed prices from the training set. *Compare models* switches between the saved test scores and mean 5-fold validation scores. *Sample stone* fills in one of five common stones, and *Varying input* lets the chart vary one grade instead of carat, with the other three inputs held fixed. *Coefficients and tests* lists each model's coefficients (without the 31 spline terms of M4 and M5, which mean nothing one by one), t-tests and fit statistics, plus, for M3 to M5, the price change in percent for each grade level. Below the chart, *Predict* also prices the same stone with all five models, with each model's test MAE, and *What drives this price* shows how much each input moves the price against a reference stone (median carat, lowest grades). *About* sums up the data, the split, the models and their limits.
 
 The app loads M3's fitted pipeline. For M1, M2, M4 and M5 it reads the fitted coefficients from the notebooks' result files. It reconstructs the M4/M5 spline basis from training carats and uses the saved Duan factors for the log-price models. It does not refit regression coefficients or score the test set.
+
+**Tests.** `python -m unittest discover tests -v` checks the processed files against a fresh build, the split and the folds, the metrics, the AIC/BIC helper, and the app's predictions and 95% interval against the saved results (34 tests, about 15 seconds).
+
 Notebooks import `common.py` from the repository root, so open them from inside the repo (`eda/` or `models/`). To rebuild the processed files: `python common.py`; to check that they match a fresh build: `python common.py check`.
 
 ### Saved models and dependencies
