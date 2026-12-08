@@ -1,6 +1,6 @@
 # Model decision (Step 1b)
 
-Every number below comes from the outputs of `02_Model_selection.ipynb`. The dollar-scale table comes from its section 10b, and the F tests from its section 10c.
+Every number below comes from the outputs of `02_Model_selection.ipynb`, except the table in "Information criteria on one scale", which `common.price_scale_criteria()` computes from `models/results/`. The dollar-scale table comes from its section 10b, and the F tests from its section 10c.
 
 ## How the choice was made
 - Same cleaning as the EDA (53,772 rows). One 80/20 split with seed 20261127: 43,017 training rows, 10,755 test rows. The two parts are stored in `data/processed/` and loaded with `common.load_train()` and `load_test()`.
@@ -42,6 +42,19 @@ RMSE(log) is not defined for M1, so the table above cannot compare all five. Sam
 | M5 | 358 | 694 | 0.9693 | 0.9868 |
 
 M5 beats M4 on the log scale (RMSE 0.1162 against 0.1185, paired difference 0.0024 in 5 of 5 folds), but not on the dollar scale: RMSE $694 against $691, R² 0.9693 against 0.9696, MAE only $2 lower. Say in the report that M5's gain shows up on the log scale (it improves 5 of 5 folds) and not in dollars.
+
+## Information criteria on one scale
+AIC and BIC (n·log(RSS) + 2k, and + k·log n) can only be compared between models with the same response, so M1 (price) and M2 to M5 (log price) cannot be set side by side as saved. Adding 2·Σlog(price) to the log-price models turns their likelihood into a likelihood of price (change of variable), which puts all five on one scale. Computed on the training part by `common.price_scale_criteria()`; lower is better.
+
+| # | k | AIC | BIC | ΔAIC | ΔBIC |
+|---|---|---|---|---|---|
+| M1 | 5 | 1,070,836 | 1,070,879 | 127,404 | 126,987 |
+| M2 | 5 | 963,478 | 963,521 | 20,045 | 19,629 |
+| M3 | 19 | 955,722 | 955,886 | 12,289 | 11,995 |
+| M4 | 49 | 945,193 | 945,617 | 1,760 | 1,726 |
+| M5 | 53 | 943,432 | 943,892 | 0 | 0 |
+
+Both criteria rank the models M5 < M4 < M3 < M2 < M1, so the extra 4 parameters of M5 are paid for even by BIC, the stricter one. This agrees with the paired folds above. Two cautions for the report: the numbers assume Gaussian errors, and the residual spread changes with price (Breusch-Pagan rejects), so read the gaps as an ordering and not as exact evidence. M1 is the weakest case because its errors are most clearly unequal.
 
 ## How to read the coefficients (lab §3.3)
 - **M3 is the model for interpreting coefficients.** The coefficient of log(carat) is an elasticity: a 1% larger carat goes with about β% higher price (β is the log(carat) coefficient), holding the grades fixed. Each grade dummy is a premium over its reference level (the first level of each grade: Fair, J, I1), read as exp(β) − 1, holding carat and the other grades fixed.
