@@ -19,7 +19,7 @@ Predict the price of a diamond (USD) from `carat`, `cut`, `color`, `clarity` wit
 | `eda/EDA_findings.md`, `eda/MODEL_DECISION.md` | Short summaries with the numbers; read these first |
 | `requirements.txt` | Python packages |
 
-Only `common.py` and `app.py` are Python files; everything else is a notebook.
+Only `common.py`, `app.py` and the two files in `tests/` are Python files; everything else is a notebook.
 
 ## Run it
 ```powershell
@@ -29,9 +29,12 @@ python -m venv .venv-app
 ```
 Run these commands from the repository root. On macOS/Linux use `.venv-app/bin/python` for the last two commands. To open the notebooks on Windows, run `.\.venv-app\Scripts\python.exe -m jupyterlab` from the same directory.
 
-**Using the app.** In *Dự đoán*, select M1–M5 and adjust carat, cut, color or clarity to see the predicted USD price. The chart changes carat while holding the three grades fixed. *Khám phá* shows observed prices from the training set. *So sánh mô hình* switches between the saved test scores and mean 5-fold validation scores.
+**Using the app.** In *Predict*, select M1–M5 and adjust carat, cut, color or clarity to see the predicted USD price. By default the chart changes carat while holding the three grades fixed. M2 to M5 also show a 95% prediction interval for one stone (residual quantiles in five price bands, the method of notebook 02, section 13); M1 has none because its raw-price prediction can be negative. *Explore* shows observed prices from the training set. *Compare models* switches between the saved test scores and mean 5-fold validation scores. *Sample stone* fills in one of five common stones, and *Varying input* lets the chart vary one grade instead of carat, with the other three inputs held fixed. *Coefficients and tests* lists each model's coefficients, t-tests and fit statistics, plus, for M3 to M5, the price change in percent for each grade level.
 
 The app loads M3's fitted pipeline. For M1, M2, M4 and M5 it reads the fitted coefficients from the notebooks' result files. It reconstructs the M4/M5 spline basis from training carats and uses the saved Duan factors for the log-price models. It does not refit regression coefficients or score the test set.
+
+**Tests.** `python -m unittest discover tests -v` checks the processed files against a fresh build, the split and the folds, the metrics, the AIC/BIC helper, and the app's predictions and 95% interval against the saved results (31 tests, about 15 seconds).
+
 Notebooks import `common.py` from the repository root, so open them from inside the repo (`eda/` or `models/`). To rebuild the processed files: `python common.py`; to check that they match a fresh build: `python common.py check`.
 
 ### Saved models and dependencies
