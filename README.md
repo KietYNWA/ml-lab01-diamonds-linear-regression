@@ -7,17 +7,19 @@ Predict the price of a diamond (USD) from `carat`, `cut`, `color`, `clarity` wit
 |---|---|
 | `data/raw/diamonds_openml_42225.csv` | Raw data, never edited |
 | `data/processed/diamonds_train.csv`, `diamonds_test.csv` | The cleaned data, already split 80/20 (43,017 and 10,755 rows). Made by `python common.py`, never edited by hand |
-| `common.py` | Shared code: loads the train and test files, the folds, the metrics, the Duan factor |
+| `common.py` | Shared code: loads the train and test files, the folds, the metrics, the Duan factor, pipeline/CV helpers |
 | `eda/01_EDA_diamonds.ipynb` | EDA (training part only). Owner: Kiệt |
 | `eda/02_Model_selection.ipynb` | How the five models were chosen (cross-validation on the training part) |
 | `models/M1_raw_price_ols.ipynb`, `models/results/m1.json` | M1 (OLS on raw price): fit, diagnostics, CV, test score (scored once), results file for the report. Owner: Kiệt |
 | `models/M2_log_price_ols.ipynb`, `models/results/m2.json` | M2 (OLS on log price, log carat, integer grades, Duan smearing): same sections as M1, plus the book's three variance tests, AIC/BIC and an interval example. Owner: Quân |
-| `models/M3_log_price_dummy_ols.ipynb`, `models/results/m3.json`, `models/results/m3.joblib` | M3 uses centered log carat and grade dummies. Owner: Vinh |
+| `models/M3_log_price_dummy_ols.ipynb`, `models/results/m3.json`, `models/results/m3.joblib` | M3: log-log OLS with dummy grades, diagnostics, CV, recorded test results, saved model. Owner: Vinh |
 | `models/M4_log_carat_spline.ipynb`, `models/results/m4.json`, `models/m4.joblib` | M4: log-price OLS with a 30-knot cubic spline in log carat and grade dummies. The notebook includes coefficient inference, diagnostics, a what-if curve, 5-fold CV and the saved test results. Owner: Quang |
 | `models/M5_spline_cut_ols.ipynb`, `models/results/m5.json` | M5 adds an interaction between log carat and cut to the spline model. Owner: Đức |
 | `app.py` | Streamlit app for price prediction, training-data exploration and model comparison. Owner: Quang |
 | `eda/EDA_findings.md`, `eda/MODEL_DECISION.md` | Short summaries with the numbers; read these first |
 | `requirements.txt` | Python packages |
+
+Only `common.py` and `app.py` are Python files; everything else is a notebook.
 
 ## Run it
 ```powershell
@@ -31,6 +33,18 @@ Run these commands from the repository root. On macOS/Linux use `.venv-app/bin/p
 
 The app loads M3's fitted pipeline. For M1, M2, M4 and M5 it reads the fitted coefficients from the notebooks' result files. It reconstructs the M4/M5 spline basis from training carats and uses the saved Duan factors for the log-price models. It does not refit regression coefficients or score the test set.
 Notebooks import `common.py` from the repository root, so open them from inside the repo (`eda/` or `models/`). To rebuild the processed files: `python common.py`; to check that they match a fresh build: `python common.py check`.
+
+### Saved models and dependencies
+
+Use `joblib.load()` only for trusted group-produced model artifacts.
+Joblib uses pickle and can execute code when loading untrusted files.
+
+Use the pinned dependency versions in `requirements.txt`
+when training and loading saved models.
+
+M3 reuses recorded test results after checking its fitted
+model and CV on documentation-only reruns; it evaluates
+test only if no result file exists.
 
 ### Reproduce M4
 

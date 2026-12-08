@@ -1,9 +1,15 @@
-"""Shared code for Lab 01: the cleaned train/test data, the folds and the metrics.
+"""Shared code for Lab 01: data, folds, metrics, smearing and shared model pipelines.
 
 Notebooks and scripts take their data from here, so the cleaning rules and the split are
 defined in one place.
 
-    from common import load_train, load_test, LEVELS, folds, metrics
+    from common import load_train, load_test, LEVELS, folds, metrics, smearing_factor
+    from common import (make_linear_pipeline, fit_pipeline, predict_usd,
+                        score_pipeline, cross_validate_pipeline)
+
+The pipeline helpers support custom sklearn pipelines (including spline preprocessing).
+M1/M2 retain their original notebooks; raw-carat/raw-target options are retained
+for compatibility and future raw-price baselines, not required by M3.
 
 Command line (run from anywhere):
     python common.py          rebuild data/processed/ from data/raw/ and write the two files
@@ -21,6 +27,11 @@ import sys
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import KFold
+from sklearn.base import clone
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import FunctionTransformer, StandardScaler, OneHotEncoder, OrdinalEncoder
+from sklearn.linear_model import LinearRegression
 
 ROOT = Path(__file__).resolve().parent
 RAW_CSV = ROOT / "data" / "raw" / "diamonds_openml_42225.csv"
@@ -136,11 +147,11 @@ FEATURES = ["carat", "cut", "color", "clarity"]
 
 
 def make_linear_pipeline(grade_encoding="dummy", log_carat=True):
-    """OLS pipeline for M1/M2/M3; fixed grade order, fit centering within each fold."""
-    from sklearn.compose import ColumnTransformer
-    from sklearn.pipeline import Pipeline
-    from sklearn.preprocessing import FunctionTransformer, StandardScaler, OneHotEncoder, OrdinalEncoder
-    from sklearn.linear_model import LinearRegression
+    """Build M3 or an ordinal M2-equivalent CV baseline; fit centering within each fold.
+
+    log_carat=False is retained for raw-carat baselines and API compatibility.
+    The original M1/M2 notebooks do not call this helper.
+    """
     categories = list(LEVELS.values())
     if grade_encoding == "dummy":
         grade = OneHotEncoder(categories=categories, drop="first", sparse_output=False)
@@ -156,8 +167,11 @@ def make_linear_pipeline(grade_encoding="dummy", log_carat=True):
 
 
 def fit_pipeline(pipeline, frame, log_target=True):
-    """Fit a fresh clone, including any preprocessing and training-only smearing."""
-    from sklearn.base import clone
+    """Fit a fresh clone with training-only preprocessing and smearing.
+
+    log_target=False is retained for raw-price baselines and API compatibility;
+    it is not used by M3 and sets the smearing factor to 1.
+    """
     x = frame[FEATURES]
     y = frame.price.to_numpy(dtype=float)
     target = np.log(y) if log_target else y
