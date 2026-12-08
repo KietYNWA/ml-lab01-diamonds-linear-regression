@@ -140,18 +140,52 @@ def sweep_frame(variable, stone, train):
     return frame
 
 
-def coefficient_table(result, include_spline):
-    """One row per term of a saved model. Grade dummies also get the price change in percent
+def coefficient_table(result):
+    """One row per term of a saved model, without the spline terms (each is the weight of one basis
+    function of log carat and means nothing alone). Grade dummies also get the price change in percent
     against the lowest level, 100*(exp(b)-1)."""
     table = pd.DataFrame([
         {"Term": term, "Coefficient": row["estimate"], "Std. error": row["std_error"], "t": row["t"],
          "p": row["p_value"], "95% CI low": row["ci95"][0], "95% CI high": row["ci95"][1],
          "HC3 std. error": row["std_error_hc3"]}
-        for term, row in result["coefficients"].items() if include_spline or not term.startswith("spline_")])
+        for term, row in result["coefficients"].items() if not term.startswith("spline_")])
     dummy = table["Term"].str.match(DUMMY)
     if dummy.any():
         table[PREMIUM] = np.where(dummy, 100 * np.expm1(table["Coefficient"]), np.nan)
     return table
+
+
+def all_models_frame(stone, selected, models):
+    """One row per model for the same stone: Selected ("●" or ""), Model, Specification,
+    Predicted price (USD), 95% interval low and high (NaN for M1, which has no interval), Test MAE (USD)."""
+    frame = pd.DataFrame([stone])[common.FEATURES]
+    rows = []
+    for name, description in MODELS.items():
+        price = predict(name, frame, models)
+        low, high = ((np.nan,), (np.nan,)) if name == "M1" else predict_interval(price, interval_bands(name, models))
+        rows.append({"Selected": "●" if name == selected else "", "Model": name, "Specification": description,
+                     "Predicted price (USD)": price[0], "95% interval low": low[0], "95% interval high": high[0],
+                     "Test MAE (USD)": models[0][name]["test"]["MAE"]})
+    return pd.DataFrame(rows)
+
+
+def effects_frame(model, stone, models, train):
+    """One row per input: input, reference (label of the reference value) and change_usd, the predicted
+    price of `stone` minus that of the same stone with only this input set to its reference
+    (carat: training median, a grade: its lowest level)."""
+    references = {"carat": float(train["carat"].median()),
+                  **{grade: levels[0] for grade, levels in common.LEVELS.items()}}
+    frame = pd.DataFrame([stone] + [{**stone, key: value} for key, value in references.items()])[common.FEATURES]
+    price = predict(model, frame, models)
+    return pd.DataFrame({
+        "input": list(references),
+        "reference": [f"{fmt_number(value, 2)} ct" if key == "carat" else value for key, value in references.items()],
+        "change_usd": price[0] - price[1:]})
+
+
+def text_column(values, decimals, missing):
+    """Numbers as text through fmt_number, so a missing value shows `missing` and not "None"."""
+    return values.map(lambda v: missing if pd.isna(v) else fmt_number(v, decimals))
 
 
 def render_header(train, results):
@@ -231,26 +265,71 @@ def prediction_tab(train, models):
                 st.caption("This combination of three grades does not occur in the training set.")
             elif not same_grades.min() <= carat <= same_grades.max():
                 st.caption("The chosen weight lies outside the observed range for this combination of three grades.")
-        if variable != "carat":
+        if variable == "carat":
+            carat_sweep_chart(frame, point, grades, has_interval)
+        else:
             grade_sweep_chart(frame, variable, stone, has_interval)
-            return
-        st.subheader("Price curve by carat")
-        base = alt.Chart(frame).encode(
-            x=alt.X("carat:Q", title="Weight (carat)", scale=alt.Scale(zero=False)),
-            y=alt.Y("price:Q", title="Predicted price (USD)", scale=alt.Scale(zero=False)),
-            tooltip=[alt.Tooltip("carat:Q", title="Carat", format=".2f"),
-                     alt.Tooltip("price:Q", title="Price (USD)", format=",.2f")])
-        line = base.mark_line(color=TEAL, strokeWidth=3)
-        ribbon = (base.mark_area(color=TEAL, opacity=0.14).encode(
-            y=alt.Y("low:Q", title="Predicted price (USD)", scale=alt.Scale(zero=False)), y2="high:Q")
-                  if has_interval else None)
-        selected = base.transform_filter(alt.datum.carat == carat).mark_point(
-            filled=True, color=COPPER, size=100, stroke="white", strokeWidth=1)
-        rule = alt.Chart(point).mark_rule(color=COPPER, strokeDash=[4, 4], opacity=0.55).encode(x="carat:Q")
-        show_chart((ribbon + rule + line + selected) if has_interval else (rule + line + selected), 210)
-        st.caption(f"Keeps cut {grades['cut']}, color {grades['color']} and clarity {grades['clarity']} fixed."
-                   + (" The shaded band is the 95% prediction interval for a single stone." if has_interval
-                      else " M1 has no prediction interval."))
+    with st.container(key="all_models_panel", border=True):
+        all_models_table(stone, model, models)
+    with st.container(key="effects_panel", border=True):
+        effects_chart(model, stone, models, train)
+
+
+def all_models_table(stone, model, models):
+    st.subheader("All models for this stone")
+    table = all_models_frame(stone, model, models)
+    usd = ["Predicted price (USD)", "95% interval low", "95% interval high", "Test MAE (USD)"]
+    for column in usd:
+        table[column] = text_column(table[column], 2, "")
+    st.dataframe(table, hide_index=True, width="stretch",
+                 column_config={column: st.column_config.TextColumn(alignment="right") for column in usd})
+    st.caption(f"The same stone priced by each model. ● marks the model chosen above ({model}). "
+               "M1 has no interval, because its raw-price prediction can be negative. "
+               "Test MAE is the mean absolute error of the model on the test part.")
+
+
+def effects_chart(model, stone, models, train):
+    st.subheader("What drives this price")
+    effects = effects_frame(model, stone, models, train)
+    effects["label"] = effects["input"].map(lambda key: "Weight (carat)" if key == "carat" else GRADES[key])
+    effects["change"] = text_column(effects["change_usd"], 2, "")
+    bars = alt.Chart(effects).mark_bar(cornerRadiusEnd=3, size=22).encode(
+        y=alt.Y("label:N", title=None, sort=list(effects["label"])),
+        x=alt.X("change_usd:Q", title=f"Change in predicted price, {model} (USD)"),
+        color=alt.condition(alt.datum.change_usd >= 0, alt.value(TEAL), alt.value(COPPER)),
+        tooltip=[alt.Tooltip("label:N", title="Input"), alt.Tooltip("reference:N", title="Reference"),
+                 alt.Tooltip("change:N", title="Change (USD)")])
+    zero = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color="#435954").encode(x="x:Q")
+    show_chart(zero + bars, 190)
+    references = ", ".join(f"{'weight' if key == 'carat' else GRADES[key].lower()} {reference}"
+                           for key, reference in zip(effects["input"], effects["reference"]))
+    st.caption(f"Each bar is the predicted price of this stone minus that of the same stone with one input "
+               f"changed to its reference ({references}), the other three kept. Teal raises the price, copper lowers it. "
+               "An input already at its reference shows 0. "
+               + ("M1 adds the effects, so the bars add up to the price minus the price of the reference stone."
+                  if model == "M1" else
+                  f"{model} predicts log price, so the effects multiply and the bars need not add up to the price."))
+
+
+def carat_sweep_chart(frame, point, grades, has_interval):
+    carat = point.carat.iloc[0]
+    st.subheader("Price curve by carat")
+    base = alt.Chart(frame).encode(
+        x=alt.X("carat:Q", title="Weight (carat)", scale=alt.Scale(zero=False)),
+        y=alt.Y("price:Q", title="Predicted price (USD)", scale=alt.Scale(zero=False)),
+        tooltip=[alt.Tooltip("carat:Q", title="Carat", format=".2f"),
+                 alt.Tooltip("price:Q", title="Price (USD)", format=",.2f")])
+    line = base.mark_line(color=TEAL, strokeWidth=3)
+    ribbon = (base.mark_area(color=TEAL, opacity=0.14).encode(
+        y=alt.Y("low:Q", title="Predicted price (USD)", scale=alt.Scale(zero=False)), y2="high:Q")
+              if has_interval else None)
+    selected = base.transform_filter(alt.datum.carat == carat).mark_point(
+        filled=True, color=COPPER, size=100, stroke="white", strokeWidth=1)
+    rule = alt.Chart(point).mark_rule(color=COPPER, strokeDash=[4, 4], opacity=0.55).encode(x="carat:Q")
+    show_chart((ribbon + rule + line + selected) if has_interval else (rule + line + selected), 210)
+    st.caption(f"Keeps cut {grades['cut']}, color {grades['color']} and clarity {grades['clarity']} fixed."
+               + (" The shaded band is the 95% prediction interval for a single stone." if has_interval
+                  else " M1 has no prediction interval."))
 
 
 def grade_sweep_chart(frame, variable, stone, has_interval):
@@ -289,12 +368,10 @@ def coefficient_tab(results):
     df_resid.metric("Residual df", fmt_number(fit["df_resid"]))
     st.caption("M1 is fit on raw price, so sigma and the coefficients are in USD." if usd else
                f"{model} is fit on log price, so R², sigma and the coefficients are on the log price scale.")
-    has_spline = any(term.startswith("spline_") for term in result["coefficients"])
-    include_spline = has_spline and st.checkbox("Show the spline coefficients too", key="coef_spline")
-    if has_spline:
-        st.caption("Each spline coefficient is only the weight of one basis function of log carat. Only their sum, "
-                   "the price curve over carat, has a meaning, so the table hides them by default.")
-    table = coefficient_table(result, include_spline)
+    if any(term.startswith("spline_") for term in result["coefficients"]):
+        st.caption("The table leaves out the spline terms. Each is only the weight of one basis function of log carat. "
+                   "Only their sum, the price curve over carat, has a meaning, and the Predict tab draws it.")
+    table = coefficient_table(result)
     four = lambda v: fmt_number(v, 4)
     formats = {"Coefficient": four, "Std. error": four, "t": lambda v: fmt_number(v, 2),
                "p": lambda v: "<0.0001" if v < 1e-4 else fmt_number(v, 4),
@@ -398,14 +475,38 @@ def comparison_tab(results):
     st.caption("MAE and RMSE measure the error in USD, MAPE in percent. Lower is better for all three. The closer R² is to 1, the more of the price variation the model explains.")
 
 
+def about_tab(results):
+    st.subheader("About this app")
+    n_train, n_test = results["M1"]["n_train"], results["M1"]["n_test"]
+    share = round(100 * n_train / (n_train + n_test))
+    st.markdown(
+        f"**Data.** The diamonds dataset: weight in carat, three grades (cut, color, clarity) and the price in USD. "
+        f"After cleaning, {fmt_number(n_train + n_test)} stones remain. They are split {share}/{100 - share} with "
+        f"the fixed seed {common.SPLIT_SEED}: {fmt_number(n_train)} stones to fit and validate the models, "
+        f"{fmt_number(n_test)} for the test.")
+    st.markdown("**Models.**\n\n" + "\n".join(f"- **{name}** · {description}" for name, description in MODELS.items()))
+    st.markdown(
+        "**Prediction interval.** For M2 to M5 the training stones are put in five bands of predicted price, "
+        "and the 2.5% and 97.5% quantiles of the log residual in each band give the 95% interval for one stone "
+        "of that band. M1 has none, because its raw-price prediction can be negative.")
+    st.markdown(
+        "**Limits.**\n\n"
+        "- A stone whose weight lies outside the observed carat range for its three grades is an extrapolation.\n"
+        "- M1 can give negative prices for small, low-grade stones.\n"
+        "- Prices are those of the dataset, not current market prices.\n"
+        "- The test part was scored once, in the notebooks. This app never refits a model and never scores the test part.")
+    st.markdown("**More.** The notebooks of each model are in `models/`, and the choice of the final model is "
+                "explained in `eda/MODEL_DECISION.md`.")
+
+
 def main():
     st.set_page_config(page_title="Diamond prices · Lab 01", layout="wide")
     st.html(ASSETS / "editorial.css")
     train = load_train()
     models = load_models()
     render_header(train, models[0])
-    predict_tab, explore, compare, coefficients = st.tabs(
-        ["Predict", "Explore", "Compare models", "Coefficients and tests"])
+    predict_tab, explore, compare, coefficients, about = st.tabs(
+        ["Predict", "Explore", "Compare models", "Coefficients and tests", "About"])
     with predict_tab:
         prediction_tab(train, models)
     with explore:
@@ -414,6 +515,8 @@ def main():
         comparison_tab(models[0])
     with coefficients:
         coefficient_tab(models[0])
+    with about:
+        about_tab(models[0])
 
 
 if __name__ == "__main__":
