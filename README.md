@@ -22,12 +22,19 @@ Predict the price of a diamond (USD) from `carat`, `cut`, `color`, `clarity` wit
 Only `common.py`, `app.py` and the two files in `tests/` are Python files; everything else is a notebook.
 
 ## Run it
+Linux and macOS (bash):
+```bash
+python3 -m venv .venv-app
+.venv-app/bin/python -m pip install -r requirements.txt
+.venv-app/bin/python -m streamlit run app.py
+```
+Windows (PowerShell):
 ```powershell
 python -m venv .venv-app
 .\.venv-app\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv-app\Scripts\python.exe -m streamlit run app.py
 ```
-Run these commands from the repository root. On macOS/Linux use `.venv-app/bin/python` for the last two commands. To open the notebooks on Windows, run `.\.venv-app\Scripts\python.exe -m jupyterlab` from the same directory.
+Run these commands from the repository root. To open the notebooks, replace `streamlit run app.py` with `jupyterlab` (the last command above, with the same interpreter path). To run the tests, replace it with `unittest discover -s tests`.
 
 **Using the app.** In *Predict*, select M1–M5 and adjust carat, cut, color or clarity to see the predicted USD price. By default the chart changes carat while holding the three grades fixed. M2 to M5 also show a 95% prediction interval for one stone (residual quantiles in five price bands, the method of notebook 02, section 13); M1 has none because its raw-price prediction can be negative. *Explore* shows observed prices from the training set. *Compare models* switches between the saved test scores and mean 5-fold validation scores. *Sample stone* fills in one of five common stones, and *Varying input* lets the chart vary one grade instead of carat, with the other three inputs held fixed. *Coefficients and tests* lists each model's coefficients, t-tests and fit statistics, plus, for M3 to M5, the price change in percent for each grade level.
 
