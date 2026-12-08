@@ -25,6 +25,7 @@ METRICS = {"MAE": "MAE (USD)", "RMSE": "RMSE (USD)", "R2": "R²", "MAPE": "MAPE 
 RESULTS = Path(__file__).resolve().parent / "models" / "results"
 TEAL = "#176B66"
 COPPER = "#B45D33"
+MIN_GROUP = 30
 ASSETS = Path(__file__).resolve().parent / "assets"
 
 
@@ -77,8 +78,32 @@ def predict(model, frame, models):
     return np.exp(fitted) * smear
 
 
-def vi_number(value, decimals=0):
-    return f"{value:,.{decimals}f}".translate(str.maketrans(",.", ".,"))
+@st.cache_data
+def interval_bands(model, _models):
+    """Edges of five bands of predicted price and the 2.5% and 97.5% log residual in each band.
+
+    Same method as the M5 notebook (notebook 02, section 13). One pair of quantiles for all stones
+    covers only 90.7% of the dearest decile, five bands keep every decile between 93.6% and 96.2%.
+    """
+    train = load_train()
+    predicted = np.log(predict(model, train[common.FEATURES], _models))
+    residual = np.log(train["price"].to_numpy(dtype=float)) - predicted
+    edges = np.quantile(predicted, np.linspace(0, 1, 6))[1:-1]
+    band = np.digitize(predicted, edges)
+    return edges, np.array([np.quantile(residual[band == k], [0.025, 0.975]) for k in range(5)])
+
+
+def predict_interval(price, bands):
+    """95% prediction interval (low, high) in USD around predicted prices."""
+    edges, quantiles = bands
+    price = np.asarray(price, dtype=float)
+    pair = quantiles[np.digitize(np.log(price), edges)]
+    return price * np.exp(pair[:, 0]), price * np.exp(pair[:, 1])
+
+
+def fmt_number(value, decimals=0):
+    """Same style as the chart axes and the table: comma for thousands, point for decimals."""
+    return f"{value:,.{decimals}f}"
 
 
 def render_header(train, results):
@@ -91,9 +116,9 @@ def render_header(train, results):
             <p class="lab-intro">Khám phá mối liên hệ giữa trọng lượng, phẩm cấp và
             giá của một viên kim cương.</p>
             <dl class="lab-stats">
-              <div><dt>Viên huấn luyện</dt><dd>{vi_number(len(train))}</dd></div>
+              <div><dt>Viên huấn luyện</dt><dd>{fmt_number(len(train))}</dd></div>
               <div><dt>Mô hình hồi quy</dt><dd>{len(results)}</dd></div>
-              <div><dt>MAE của M4 · CV</dt><dd>{vi_number(results["M4"]["cv"]["MAE"]["mean"], 2)} <small>USD</small></dd></div>
+              <div><dt>MAE của M4 · CV</dt><dd>{fmt_number(results["M4"]["cv"]["MAE"]["mean"], 2)} <small>USD</small></dd></div>
             </dl>
           </div>
           <img src="data:image/webp;base64,{photograph}" alt="" />
@@ -133,11 +158,16 @@ def prediction_tab(train, models):
         grid = np.unique(np.r_[np.linspace(min(carat, low), max(carat, high), 121), carat])
         frame = pd.DataFrame({"carat": grid, **grades})
         frame["price"] = predict(model, frame, models)
+        has_interval = model != "M1"          # M1 predicts raw price, which can be negative
+        if has_interval:
+            frame["low"], frame["high"] = predict_interval(frame["price"], interval_bands(model, models))
         point = frame[frame.carat == carat]
         price = point.price.iloc[0]
         with st.container(key="price_ticket"):
-            st.metric(f"Giá dự đoán · {model}", f"{vi_number(price, 2)} USD")
-            st.caption(f"{vi_number(carat, 2)} ct  ·  {grades['cut']}  ·  {grades['color']}  ·  {grades['clarity']}")
+            st.metric(f"Giá dự đoán · {model}", f"{fmt_number(price, 2)} USD")
+            st.caption(f"{fmt_number(carat, 2)} ct  ·  {grades['cut']}  ·  {grades['color']}  ·  {grades['clarity']}")
+            if has_interval:
+                st.caption(f"Khoảng dự đoán 95%: {fmt_number(point.low.iloc[0], 2)} đến {fmt_number(point.high.iloc[0], 2)} USD")
         if price < 0:
             st.warning("M1 cho giá âm với tổ hợp này. Đây là một hạn chế của hồi quy trên giá gốc.")
         if same_grades.empty:
@@ -151,11 +181,16 @@ def prediction_tab(train, models):
             tooltip=[alt.Tooltip("carat:Q", title="Carat", format=".2f"),
                      alt.Tooltip("price:Q", title="Giá (USD)", format=",.2f")])
         line = base.mark_line(color=TEAL, strokeWidth=3)
+        ribbon = (base.mark_area(color=TEAL, opacity=0.14).encode(
+            y=alt.Y("low:Q", title="Giá dự đoán (USD)", scale=alt.Scale(zero=False)), y2="high:Q")
+                  if has_interval else None)
         selected = base.transform_filter(alt.datum.carat == carat).mark_point(
             filled=True, color=COPPER, size=100, stroke="white", strokeWidth=1)
         rule = alt.Chart(point).mark_rule(color=COPPER, strokeDash=[4, 4], opacity=0.55).encode(x="carat:Q")
-        show_chart(rule + line + selected, 210)
-        st.caption(f"Giữ cố định hạng cắt {grades['cut']}, màu {grades['color']} và độ tinh khiết {grades['clarity']}.")
+        show_chart((ribbon + rule + line + selected) if has_interval else (rule + line + selected), 210)
+        st.caption(f"Giữ cố định hạng cắt {grades['cut']}, màu {grades['color']} và độ tinh khiết {grades['clarity']}."
+                   + (" Vùng tô là khoảng dự đoán 95% của một viên đơn lẻ." if has_interval
+                      else " M1 không có khoảng dự đoán."))
 
 
 @st.cache_data
@@ -168,7 +203,8 @@ def exploration_data():
     trend = groups.agg(carat=("carat", "median"), median=("price", "median"), count=("price", "size"))
     trend["q25"] = groups.price.quantile(0.25)
     trend["q75"] = groups.price.quantile(0.75)
-    return hist, trend.reset_index(drop=True)
+    # Groups below MIN_GROUP stones give unstable medians (all of them lie above 2.5 ct).
+    return hist, trend[trend["count"] >= MIN_GROUP].reset_index(drop=True)
 
 
 def explore_tab(train):
@@ -193,7 +229,8 @@ def explore_tab(train):
             alt.Tooltip("median:Q", title="Trung vị (USD)", format=",.0f"),
             alt.Tooltip("count:Q", title="Số viên")])
         show_chart(band + line, 225)
-        st.caption("Mỗi nhóm rộng 0,1 carat. Đường biểu diễn trung vị, vùng tô chứa 50% giá ở giữa.")
+        st.caption(f"Mỗi nhóm rộng 0.1 carat và chỉ hiển thị nhóm có ít nhất {MIN_GROUP} viên. "
+                   "Đường biểu diễn trung vị, vùng tô chứa 50% giá ở giữa.")
     with st.container(border=True, key="grade_panel"):
         grade_chart(train)
 
@@ -217,7 +254,7 @@ def comparison_tab(results):
     split = st.radio("Nguồn kết quả", ["Tập test", "Kiểm định chéo (5 fold)"], horizontal=True)
     test = split == "Tập test"
     size = results["M1"]["n_test" if test else "n_train"]
-    st.caption(f"{vi_number(size)} viên · " + ("Kết quả test đã lưu trong notebook của từng mô hình."
+    st.caption(f"{fmt_number(size)} viên · " + ("Kết quả test đã lưu trong notebook của từng mô hình."
                if test else "Trung bình của 5 fold trên tập huấn luyện."))
     rows = []
     for name, description in MODELS.items():
