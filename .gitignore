@@ -9,10 +9,12 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .venv/
+.venv-app/
 venv*/
 .env
 
 # Local artefacts
+.tmp/
 .DS_Store
 *.log
 *.runlog

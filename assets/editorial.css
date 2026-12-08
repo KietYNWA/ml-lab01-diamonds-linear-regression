@@ -1,0 +1,132 @@
+:root {
+  --lab-ink: #183c35;
+  --lab-teal: #165d54;
+  --lab-copper: #98512e;
+  --lab-paper: #faf8f2;
+  --lab-edge: #d6dace;
+  --lab-serif: "Source Serif 4", "Palatino Linotype", Georgia, serif;
+}
+
+[data-testid="stMainBlockContainer"] {
+  max-width: 1240px;
+  padding: 3.55rem clamp(1.05rem, 3.5vw, 3.4rem) 3rem;
+}
+.lab-cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #f2efe7;
+  border-block: 1px solid #a6afa3;
+}
+.lab-cover-copy {
+  position: relative;
+  z-index: 1;
+  width: 62%;
+  padding: clamp(1.3rem, 3vw, 2.7rem);
+}
+.lab-cover .lab-kicker {
+  margin: 0 0 .85rem;
+  font: 700 .73rem/1.3 "Source Sans 3", sans-serif;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--lab-teal);
+}
+.lab-kicker span { color: var(--lab-copper); margin-inline: .4rem; }
+.lab-cover h1 {
+  padding: 0;
+  margin: 0;
+  color: var(--lab-ink);
+  font: 500 clamp(2.6rem, 5vw, 4.8rem)/1.12 var(--lab-serif);
+  letter-spacing: -.055em;
+}
+.lab-cover h1 em { color: var(--lab-teal); font-weight: 400; }
+.lab-cover .lab-intro {
+  max-width: 36rem;
+  color: #4c6058;
+  font-size: 1rem;
+  line-height: 1.5;
+  margin: .75rem 0 1.45rem;
+}
+.lab-cover img {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 45%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 57% 53%;
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(to right, transparent, black 17%);
+}
+.lab-cover .lab-stats { display: flex; margin: 0; padding: 0; gap: clamp(.85rem, 2vw, 2rem); }
+.lab-stats div { display: flex; flex-direction: column-reverse; gap: .15rem; }
+.lab-stats div + div { border-left: 1px solid #bec8bc; padding-left: clamp(.85rem, 2vw, 2rem); }
+.lab-stats dt { font-size: .78rem; color: #465951; }
+.lab-stats dd { margin: 0; color: var(--lab-ink); font: 500 1.55rem/1.2 var(--lab-serif); }
+.lab-stats small { font: 650 .72rem sans-serif; }
+
+[data-testid="stTabs"] [role="tablist"] {
+  gap: .25rem;
+  border-bottom: 1px solid var(--lab-edge);
+  padding-block: .35rem .55rem;
+  margin-bottom: .8rem;
+}
+[data-testid="stTabs"] [role="tablist"] [role="tab"] {
+  height: 2.45rem;
+  padding: 0 clamp(.65rem, 2vw, 1.4rem);
+  border-radius: 999px;
+  color: var(--lab-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 650;
+  border: 0;
+  box-shadow: none;
+}
+[data-testid="stTabs"] [role="tablist"] [role="tab"][aria-selected="true"] {
+  background: var(--lab-teal);
+  color: white;
+}
+[data-testid="stTabs"] [role="tab"] p { color: inherit; font-weight: 650; }
+[data-testid="stTabs"] [data-baseweb="tab-highlight"],
+[data-testid="stTabs"] [data-baseweb="tab-border"] { display: none; }
+
+.st-key-stone_inputs, .st-key-valuation, .st-key-distribution_panel, .st-key-weight_panel,
+.st-key-grade_panel, .st-key-score_panel, .st-key-mae_panel {
+  border: 1px solid var(--lab-edge);
+  background: #fffefa;
+  border-radius: 14px;
+  padding: clamp(1rem, 2vw, 1.55rem);
+}
+[data-testid="stMain"] h3 {
+  font: 550 clamp(1.4rem, 2.4vw, 1.9rem)/1.23 var(--lab-serif);
+  letter-spacing: -.025em;
+  color: var(--lab-ink);
+}
+.st-key-price_ticket {
+  padding: 1.25rem 1.5rem;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #153f39, #1c574c);
+  border-left: 4px solid #c18457;
+  gap: .25rem;
+}
+.st-key-price_ticket [data-testid="stMetricLabel"] p,
+.st-key-price_ticket [data-testid="stCaptionContainer"] p,
+.st-key-price_ticket [data-testid="stCaptionContainer"] { color: #daebe4; }
+.st-key-price_ticket [data-testid="stMetricValue"] {
+  font: 500 clamp(2rem, 4.15vw, 3.6rem)/1.18 var(--lab-serif);
+  color: #fffaf0;
+  letter-spacing: -.045em;
+}
+.st-key-stone_inputs [data-testid="stWidgetLabel"] p { font-weight: 600; }
+
+@media (max-width: 700px) {
+  .lab-cover-copy { width: 100%; padding: 1.25rem 1rem; }
+  .lab-cover img { width: 35%; height: 6rem; opacity: .75; mask-image: linear-gradient(105deg, transparent, black 50%); }
+  .lab-cover h1 { max-width: 77%; font-size: clamp(2.1rem, 7vw, 2.9rem); }
+  .lab-cover .lab-intro { max-width: 78%; margin: .6rem 0 1.15rem; font-size: .92rem; }
+  .lab-stats { gap: .65rem; }
+  .lab-stats div + div { padding-left: .65rem; }
+  .lab-stats dd { font-size: 1.3rem; }
+  .lab-stats dt { font-size: .72rem; }
+  [data-testid="stTabs"] [role="tablist"] [role="tab"] { padding-inline: .58rem; }
+}

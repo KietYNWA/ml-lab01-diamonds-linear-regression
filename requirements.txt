@@ -7,9 +7,11 @@ pandas==3.1.2
 matplotlib==3.11.2
 scipy==1.17.1
 scikit-learn==1.9.1
-joblib==1.6.0          # M3 saves its model with joblib; scikit-learn also installs it, pinned here so the version is fixed
+joblib==1.6.0          # M3 and M4 save their models with joblib; scikit-learn also installs it, pinned here so the version is fixed
 
 # To open and run the notebooks
 jupyterlab==4.6.6
 
-# Application (app.py): add streamlit, and anything else the app imports, with the exact version once app.py exists.
+# Application
+streamlit==1.68.0
+altair==6.3.0
