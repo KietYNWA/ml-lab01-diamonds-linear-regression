@@ -5,38 +5,55 @@ from pathlib import Path
 import numpy as np, pandas as pd
 from scipy import stats
 
-REPO = Path("/home/akiet2808/Documents/ML/Lab1")
+REPO = Path(__file__).resolve().parents[2]        # repository root: report/extra/ -> report/ -> root
 OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(REPO))
 os.environ["MPLBACKEND"] = "Agg"
 import common
 
-R = {n: json.loads((REPO / "models/results" / f"{n}.json").read_text()) for n in ("m2", "m3", "m4", "m5")}
+R = {n: json.loads((REPO / "models/results" / f"{n}.json").read_text(encoding="utf-8")) for n in ("m2", "m3", "m4", "m5")}
+
+
+def code_cells(nb, *prefixes):
+    """Indices of the code cells of models/<nb> whose source starts with each prefix, one cell per prefix.
+    Cells are found by their first characters, not by position, because the position of a cell moves when
+    cells are added above it (this happened to the M2 notebook). Fails if a prefix matches no cell or more than one."""
+    with open(REPO / "models" / nb, encoding="utf-8") as fh:
+        cells = json.load(fh)["cells"]
+    found = []
+    for prefix in prefixes:
+        hits = [i for i, c in enumerate(cells) if c["cell_type"] == "code" and "".join(c["source"]).startswith(prefix)]
+        if len(hits) != 1:
+            raise SystemExit(f"{nb}: {len(hits)} code cells start with {prefix!r}, expected exactly 1")
+        found += hits
+    return found
 
 
 def run_cells(nb, idxs, ns):
-    cells = json.load(open(REPO / "models" / nb))["cells"]
+    with open(REPO / "models" / nb, encoding="utf-8") as fh:
+        cells = json.load(fh)["cells"]
     ns.setdefault("display", lambda *a, **k: None)
     for i in idxs:
         src = "".join(cells[i]["source"])
-        src = src.replace('next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / "common.py").exists())', f'Path("{REPO}")')
-        src = src.replace('next(p for p in (Path.cwd(), *Path.cwd().parents) if (p / "common.py").is_file())', f'Path("{REPO}")')
+        src = src.replace('next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / "common.py").exists())', f'Path({str(REPO)!r})')
+        src = src.replace('next(p for p in (Path.cwd(), *Path.cwd().parents) if (p / "common.py").is_file())', f'Path({str(REPO)!r})')
         with contextlib.redirect_stdout(io.StringIO()):
             exec(compile(src, f"{nb}:cell{i}", "exec"), ns)
     return ns
 
 
 # ---------------------------------------------------------------- load project code
-n5 = {"__name__": "m5nb"}
-run_cells("M5_spline_cut_ols.ipynb", [2, 3, 5, 7], n5)
-n5["m1"] = json.loads((REPO / "models/results/m1.json").read_text())
-run_cells("M5_spline_cut_ols.ipynb", [22], n5)           # CV of M5 and M4 (asserts the MODEL_DECISION numbers)
-n4 = {"__name__": "m4nb"}
-run_cells("M4_log_carat_spline.ipynb", [2, 3, 12], n4)    # fit_m4, full fit, CV (asserts)
-n2 = {"__name__": "m2nb"}
-run_cells("M2_log_price_ols.ipynb", [1, 3, 4, 6], n2)
+M5NB, M4NB, M2NB = "M5_spline_cut_ols.ipynb", "M4_log_carat_spline.ipynb", "M2_log_price_ols.ipynb"
+n5 = {"__name__": "m5nb"}                                  # imports, training part, design and fit(), full fit with inference
+run_cells(M5NB, code_cells(M5NB, "from pathlib import Path", "train = load_train()", "N_KNOTS = 30", "m5 = fit(train)"), n5)
+n5["m1"] = json.loads((REPO / "models/results/m1.json").read_text(encoding="utf-8"))
+run_cells(M5NB, code_cells(M5NB, "def m4_fit_predict(tr_df, va_df):"), n5)    # CV of M5 and M4 (asserts the MODEL_DECISION numbers)
+n4 = {"__name__": "m4nb"}                                  # imports and full fit, fit_m4, CV (asserts)
+run_cells(M4NB, code_cells(M4NB, "from pathlib import Path", "def fit_m4(frame, log_prices):", "fold_rows = []"), n4)
+n2 = {"__name__": "m2nb"}                                  # imports, training part, design matrix, OLS fit
+run_cells(M2NB, code_cells(M2NB, "from pathlib import Path", "train = load_train()", "def codes(d):", "def ols_fit(X, y):"), n2)
 n2["resid"], n2["fitted"], n2["y_usd"] = n2["fit"]["resid"], n2["fit"]["fitted"], n2["y_usd"]
-run_cells("M2_log_price_ols.ipynb", [19], n2)
+run_cells(M2NB, code_cells(M2NB, "s_train = smearing_factor(resid)"), n2)       # Duan factor of the full fit
 
 train, test = common.load_train(), common.load_test()
 ytr, yte = train.price.to_numpy(float), test.price.to_numpy(float)
@@ -225,5 +242,5 @@ cutx = dict(delta=delta, premium_vs_fair=prem, pairwise=pair, train_counts=count
 # ---------------------------------------------------------------- save
 out = dict(verification=ver, per_fold=perfold, unpaired_se=unpaired, paired_differences=pdiff, bootstrap_test=dict(B=B, seed=20261127, results=boot),
            interval_coverage=cover, m4_residual_normality=jb4, tails=tails, m5_cut_by_carat=cutx)
-(OUT / "results.json").write_text(json.dumps(out, indent=2, default=float))
+(OUT / "results.json").write_text(json.dumps(out, indent=2, default=float), encoding="utf-8", newline="\n")
 print("ok", ver["max_absdiff"])

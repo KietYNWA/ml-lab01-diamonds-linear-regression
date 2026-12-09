@@ -8,6 +8,7 @@
 
 % Nạp gói cấu hình chuẩn nhận diện FIT - HCMUS
 \usepackage{fit_hcmus}
+\usepackage{placeins}   % \FloatBarrier: giữ các hình của phụ lục đúng thứ tự với các bảng
 
 % Số liệu trong văn bản, tự sinh bởi make_figures.py
 \input{generated/numbers}
@@ -17,7 +18,7 @@
 % ==============================================================================
 \courseid{CSC14005}
 \coursename{HỌC MÁY}
-\reportsubtitle{BÁO CÁO LAB 01}
+\reportsubtitle{BÁO CÁO LAB 01 · NHÓM 13}
 \title{HỒI QUY TUYẾN TÍNH: DỰ~ĐOÁN GIÁ KIM CƯƠNG}
 \instructor{\begin{tabular}[t]{@{}l@{}}TS. Bùi Tiến Lên \\ ThS. Võ Nhật Tân\end{tabular}}
 \classid{24KHMT2}
@@ -52,7 +53,7 @@
     % Trang Mục lục (chỉ hiển thị số trang La Mã ở dưới, không có header)
     \pagestyle{plain}
     \pagenumbering{roman}
-    \tableofcontents
+    {\setlength{\parskip}{0pt}\setstretch{1.15}\tableofcontents}  % giãn dòng hẹp hơn phần thân để mục lục nằm trên một trang
     \newpage
     % \listoffigures % Bỏ comment nếu bài viết có nhiều hình ảnh
     % \listoftables  % Bỏ comment nếu bài viết có nhiều bảng biểu
@@ -81,8 +82,19 @@
 % ==============================================================================
 % TÀI LIỆU THAM KHẢO (BIBLIOGRAPHY)
 % ==============================================================================
-\newpage
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
 \bibliographystyle{plain}
 \bibliography{references}
+
+% ==============================================================================
+% PHỤ LỤC: CÁC BẢNG CHI TIẾT (sau Tài liệu tham khảo, không tính vào phần thân)
+% ==============================================================================
+\clearpage
+\appendix
+\input{sections/09_phu_luc}
+\clearpage
+\input{sections/08_phan_cong}   % phụ lục B: phân công công việc
 
 \end{document}

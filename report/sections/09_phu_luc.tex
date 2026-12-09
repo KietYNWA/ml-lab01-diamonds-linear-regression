@@ -1,0 +1,106 @@
+\section{Phụ lục: các bảng và hình chi tiết}
+\label{sec:appendix}
+{\sloppy Phụ lục gom các bảng và hình chi tiết mà phần thân dẫn tới, theo thứ tự xuất hiện trong phần thân. Bảng~\ref{tab:extras-delta-method} đến Bảng~\ref{tab:extras-bootstrap-m5-m4}, Bảng~\ref{tab:extras-overall-f} đến Bảng~\ref{tab:extras-calibration} và Bảng~\ref{tab:extras-coverage-groups} do notebook \texttt{models/\allowbreak evaluation\_\allowbreak extras.ipynb} ghi ra thư mục \texttt{models/\allowbreak tables/}; các bảng và hình khác do \texttt{report/\allowbreak make\_\allowbreak figures.py} tạo từ các tệp \texttt{models/\allowbreak results/\allowbreak *.json}.\par}
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Hệ số ước lượng của M1 trên tập huấn luyện}
+    \label{tab:m1coef}
+    \input{generated/m1_coef}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Hệ số ước lượng của M2 trên tập huấn luyện (thang logarit của giá)}
+    \label{tab:m2coef}
+    \input{generated/m2_coef}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \caption{Hệ số ước lượng của M3 trên tập huấn luyện. Mức tham chiếu: Fair, J, I1. Cột cuối là $100(e^{b}-1)$}
+    \label{tab:m3coef}
+    \input{generated/m3_coef}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Kiểm định theo khối của M4 và M5 trên tập huấn luyện ($H_0$: mọi hệ số của khối bằng 0): kiểm định F với sai số chuẩn thông thường và kiểm định Wald dùng ma trận hiệp phương sai HC3. Kiểm định F tổng thể và các cặp mô hình lồng nhau (kể cả các tích $\log(\texttt{carat})\times\texttt{cut}$ của M5) nằm ở Bảng~\ref{tab:extras-overall-f} và Bảng~\ref{tab:extras-nested-f}}
+    \label{tab:joint}
+    \input{generated/block_tests}
+\end{table}
+
+\FloatBarrier
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.62\textwidth]{figures/fig_fitted_curves}
+    \caption{Giá dự đoán theo carat của M1 đến M5 với \texttt{cut} Very Good, \texttt{color} G, \texttt{clarity} VS2. Điểm xám: các viên của tập huấn luyện có đúng ba hạng này}
+    \label{fig:fitted}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Mức chênh giá (\%) của từng mức hạng so với mức thấp nhất, $100(e^{b}-1)$, của M3, M4 và M5 (\texttt{cut} của M5 tính tại carat trung bình nhân)}
+    \label{tab:premium}
+    \input{generated/grade_premium}
+\end{table}
+
+\input{../models/tables/tab_delta_method}
+\input{../models/tables/tab_selection}
+\input{../models/tables/tab_nested_f}
+\input{../models/tables/tab_bootstrap_m5_m4}
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{AIC và BIC trên thang giá, quy ước $n\log(\mathrm{RSS}) + 2k$ và $n\log(\mathrm{RSS}) + k\log n$ trên tập huấn luyện ($k$ là số hệ số, $\Delta$ tính so với giá trị nhỏ nhất; nhỏ hơn là tốt hơn)}
+    \label{tab:eval-ic}
+    \input{generated/ic_table}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Phần dư trên tập huấn luyện của năm mô hình. Tỉ số độ lệch chuẩn: độ lệch chuẩn lớn nhất chia cho nhỏ nhất của phần dư trong mười thập phân vị của giá trị khớp (M1 tính bằng USD, M2 đến M5 trên thang $\log$). Mọi p của Breusch--Pagan và Jarque--Bera nhỏ hơn $10^{-16}$; Jarque--Bera có 2 bậc tự do, Breusch--Pagan có số bậc tự do khác nhau giữa các mô hình}
+    \label{tab:eval-diag}
+    \begin{tabularx}{\textwidth}{X r r r r r}
+        \toprule
+        \textbf{Mô hình (thang phần dư)} & \textbf{\begin{tabular}[b]{@{}r@{}}Tỉ số\\độ lệch chuẩn\end{tabular}} & \textbf{\begin{tabular}[b]{@{}r@{}}Breusch--\\Pagan LM\end{tabular}} & \textbf{\begin{tabular}[b]{@{}r@{}}Bất\\đối xứng\end{tabular}} & \textbf{\begin{tabular}[b]{@{}r@{}}Độ nhọn\\dư\end{tabular}} & \textbf{\begin{tabular}[b]{@{}r@{}}Jarque--\\Bera\end{tabular}} \\
+        \midrule
+        M1 (USD) & \mOneSdRatio & \mOneBP & \mOneSkew & \mOneKurt & \mOneJB \\
+        M2 ($\log$ giá) & \mTwoSdRatio & \mTwoBP & \mTwoSkew & \mTwoKurt & \mTwoJB \\
+        M3 ($\log$ giá) & \mThreeSdRatio & \mThreeBP & \mThreeSkew & \mThreeKurt & \mThreeJB \\
+        M4 ($\log$ giá) & \mFourSdRatio & \mFourBP & \mFourSkew & \mFourKurt & \mFourJB \\
+        M5 ($\log$ giá) & \mFiveSdRatio & \mFiveBP & \mFiveSkew & \mFiveKurt & \mFiveJB \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\FloatBarrier
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/fig_resid_sd_by_decile}
+    \caption{Độ lệch chuẩn của phần dư theo thập phân vị của giá trị dự đoán trên tập huấn luyện: M1 tính bằng USD (trái), M2 đến M5 trên thang logarit (phải)}
+    \label{fig:eval-sd}
+\end{figure}
+
+\input{../models/tables/tab_overall_f}
+\input{../models/tables/tab_cluster_se}
+\input{../models/tables/tab_influence}
+\input{../models/tables/tab_calibration_predicted}
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Khoảng dự đoán 95\% trên tập kiểm tra (cách tính của ứng dụng): độ phủ, khoảng giá trị theo năm dải giá dự đoán, tỉ lệ giá thực nằm dưới và trên khoảng, độ rộng trung bình}
+    \label{tab:cover}
+    \input{generated/coverage_table}
+\end{table}
+
+\input{../models/tables/tab_coverage_groups}

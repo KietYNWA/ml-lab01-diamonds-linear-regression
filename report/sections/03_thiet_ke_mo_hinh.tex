@@ -1,38 +1,26 @@
 \section{Thiết kế và giải thích mô hình}
 \label{sec:models}
 
-\subsection{Dữ liệu không tuyến tính nhưng mô hình vẫn là hồi quy tuyến tính}
+\subsection{Năm mô hình, đều tuyến tính theo hệ số}
 \label{sec:linparam}
-Giá không phụ thuộc tuyến tính vào \texttt{carat} (hình~\ref{fig:price_carat}), và phần dư của M1, một mô hình tuyến tính theo \texttt{carat} và mã hạng, tạo thành một đường cong (hình~\ref{fig:m1resid}). Điều này không mâu thuẫn với việc dùng hồi quy tuyến tính, vì ``tuyến tính'' ở đây nghĩa là tuyến tính theo các hệ số, không phải theo các biến gốc. Mô hình có dạng
+Giá không phụ thuộc tuyến tính vào \texttt{carat} (Hình~\ref{fig:price_carat}), và phần dư của M1, một mô hình tuyến tính theo \texttt{carat} và mã hạng, tạo thành một đường cong (Hình~\ref{fig:m1resid}). Điều này không mâu thuẫn với việc dùng hồi quy tuyến tính, vì ``tuyến tính'' ở đây là tuyến tính theo các hệ số, không phải theo các biến gốc:
 \begin{equation}
     y = w_0 + w_1\,\varphi_1(\boldsymbol x) + w_2\,\varphi_2(\boldsymbol x) + \dots + w_k\,\varphi_k(\boldsymbol x) + \epsilon ,
     \label{eq:basis}
 \end{equation}
-trong đó $\varphi_j$ là các hàm của biến đầu vào do ta chọn trước, ví dụ logarit, biến giả hoặc spline. Khi các $\varphi_j$ đã được chọn, mỗi hàm là một cột của ma trận $\boldsymbol X$, các hệ số $w_j$ vẫn xuất hiện theo dạng cộng và nhân với một hằng số, và ta tìm chúng bằng cùng công thức bình phương tối thiểu $\hat{\boldsymbol w} = (\boldsymbol X^\top \boldsymbol X)^{-1}\boldsymbol X^\top \boldsymbol y$. Giáo trình gọi cách làm này là hồi quy với hàm cơ sở, và liệt kê các dạng log-log, đa thức và dạng kết hợp (mục 8.7 của~\cite{bui2023phantichdulieu}).
-
-Cả năm mô hình thuộc dạng~\eqref{eq:basis}. Điểm khác nhau giữa chúng chỉ là các cột của $\boldsymbol X$:
-\begin{itemize}
-    \item \textbf{M1:} \texttt{carat} và mã số nguyên của \texttt{cut}, \texttt{color}, \texttt{clarity}. Các $\varphi_j$ là chính các biến gốc.
-    \item \textbf{M2:} $\log(\texttt{carat})$ và các mã số nguyên. Biến phụ thuộc là $\log(\text{price})$.
-    \item \textbf{M3:} $\log(\texttt{carat})$ và các biến giả của ba hạng, thay cho mã số nguyên.
-    \item \textbf{M4:} các hàm cơ sở spline bậc ba của $\log(\texttt{carat})$, cùng các biến giả.
-    \item \textbf{M5:} các cột của M4, thêm các cột tích $\log(\texttt{carat})\times$ biến giả của \texttt{cut}.
-\end{itemize}
-Vì vậy chọn dạng hàm nghĩa là chọn các cột $\varphi_j$, còn thuật toán ước lượng không đổi. Các phép biến đổi này được chọn theo bằng chứng đã nêu ở mục~\ref{sec:data} và ở M1: giá lệch phải, quan hệ cong theo carat, phương sai của phần dư tăng theo giá, và các bước giữa các mức hạng không bằng nhau.
-
-\subsection{Năm mô hình}
-Cả năm mô hình dùng cùng bốn biến đầu vào (\texttt{carat}, \texttt{cut}, \texttt{color}, \texttt{clarity}) và cùng cách chia dữ liệu. Từ M2 trở đi, mỗi mô hình thêm đúng một thay đổi so với mô hình trước, để thấy tác dụng của từng thay đổi. Riêng bước từ M1 sang M2 đổi hai thứ cùng lúc, logarit của giá và logarit của \texttt{carat}.
+trong đó $\varphi_j$ là các hàm của biến đầu vào do ta chọn trước (logarit, biến giả, spline). Mỗi hàm là một cột của ma trận $\boldsymbol X$, các hệ số $w_j$ vẫn xuất hiện theo dạng cộng và nhân với một hằng số, và ta tìm chúng bằng cùng công thức bình phương tối thiểu $\hat{\boldsymbol w} = (\boldsymbol X^\top \boldsymbol X)^{-1}\boldsymbol X^\top \boldsymbol y$ (hồi quy với hàm cơ sở, mục 8.7 của~\cite{bui2023phantichdulieu}). Cả năm mô hình thuộc dạng~\eqref{eq:basis}, dùng cùng bốn biến đầu vào và cùng cách chia dữ liệu, và chỉ khác nhau ở các cột của $\boldsymbol X$ (Bảng~\ref{tab:models}). Từ M3 trở đi, mỗi mô hình thêm đúng một thay đổi so với mô hình trước, theo bằng chứng của mục~\ref{sec:data} và của M1; riêng bước từ M1 sang M2 đổi hai thứ cùng lúc. Dạng log giá theo log carat cùng ba hạng (dạng của M3) là cách phân tích phổ biến đã được công bố cho bộ dữ liệu này, ví dụ trong chương \emph{Model building} của~\cite{wickham2017r4ds}; báo cáo này thêm phần chọn dạng mô hình bằng kiểm định chéo theo một quy tắc cố định, đường cong spline và tương tác carat $\times$ \texttt{cut}, kiểm định với sai số chuẩn bền vững, so sánh năm mô hình trên cùng thang giá, và khoảng dự đoán được kiểm tra trên tập kiểm tra. Quy trình chung: chọn biến (mục~\ref{sec:design}) $\to$ khớp $\to$ kiểm định t, F và kiểm tra phần dư (mục~\ref{sec:m1} đến~\ref{sec:m5} và~\ref{sec:eval-assume}) $\to$ diễn giải.
 
 \begin{table}[htbp]
     \centering
+    \small
     \caption{Năm mô hình và người phụ trách}
     \label{tab:models}
     \begin{tabularx}{\textwidth}{l X l}
         \toprule
-        \textbf{Mô hình} & \textbf{Dạng mô hình} & \textbf{Phụ trách} \\
+        \textbf{Mô hình} & \textbf{Dạng mô hình (các cột của $\boldsymbol X$)} & \textbf{Phụ trách} \\
         \midrule
         M1 & Giá thô theo \texttt{carat} và mã số nguyên của ba hạng. & Kiệt \\
-        M2 & Logarit của giá theo logarit của \texttt{carat} và mã số nguyên của ba hạng. & Quân \\
+        M2 & Logarit của giá theo logarit của \texttt{carat} và mã số nguyên của ba hạng. & Quân (bản đầu: Kiệt) \\
         M3 & Như M2 nhưng ba hạng mã hoá bằng biến giả. & Vinh \\
         M4 & Như M3 nhưng log(\texttt{carat}) dùng đường cong spline bậc ba với 30 nút. & Quang \\
         M5 & Như M4, thêm tương tác giữa log(\texttt{carat}) và \texttt{cut}. & Đức \\
@@ -40,97 +28,93 @@ Cả năm mô hình dùng cùng bốn biến đầu vào (\texttt{carat}, \textt
     \end{tabularx}
 \end{table}
 
-Các mục~\ref{sec:m1} đến~\ref{sec:m5} trình bày từng mô hình theo cùng một khuôn: dạng mô hình, lý do của thay đổi, kết quả ước lượng, kiểm tra phần dư, diễn giải chỉ từ kết quả và độ đo. Mục~\ref{sec:design} tóm tắt các quyết định thiết kế cùng bằng chứng của chúng.
-
 \subsection{Mô hình M1: hồi quy trên giá thô}
 \label{sec:m1}
-
-\paragraph{Mô hình.}
-M1 là mô hình cơ sở. Nó dự đoán trực tiếp giá, không biến đổi gì:
+M1 là mô hình cơ sở, dự đoán trực tiếp giá:
 \begin{equation}
-    \text{price} = w_0 + w_1\,\text{carat} + w_2\,\text{cut} + w_3\,\text{color} + w_4\,\text{clarity} + \epsilon .
+    \text{price} = w_0 + w_1\,\text{carat} + w_2\,\text{cut} + w_3\,\text{color} + w_4\,\text{clarity} + \epsilon ,
     \label{eq:m1}
 \end{equation}
-Ba biến thứ hạng được mã hoá bằng số nguyên: \texttt{cut} từ 0 (Fair) đến 4 (Ideal), \texttt{color} từ 0 (J) đến 6 (D), \texttt{clarity} từ 0 (I1) đến 7 (IF). Cách mã hoá này giả định mỗi bước giữa hai mức liền nhau làm giá chênh một lượng bằng nhau.
+với ba hạng mã hoá bằng số nguyên (\texttt{cut} từ 0 ở Fair đến 4 ở Ideal, \texttt{color} từ 0 ở J đến 6 ở D, \texttt{clarity} từ 0 ở I1 đến 7 ở IF), nên mỗi bước giữa hai mức liền nhau làm giá chênh một lượng bằng nhau. Sai số chuẩn là căn bậc hai các phần tử đường chéo của $\hat\sigma^2(\boldsymbol X^\top \boldsymbol X)^{-1}$ với $\hat\sigma^2 = \mathrm{RSS}/(n-k-1)$ (công thức 8.15 đến 8.18 của~\cite{bui2023phantichdulieu}); mỗi hệ số được kiểm định t với $H_0: w_i = 0$, cả mô hình được kiểm định F với $H_0$: mọi hệ số góc bằng 0 (mục 7.7 của~\cite{bui2023phantichdulieu}), và nhóm tính thêm sai số chuẩn HC3, bền vững với phương sai thay đổi~\cite{mackinnon1985}. Bốn mô hình còn lại dùng cùng các công thức này.
 
-Hệ số được ước lượng bằng bình phương tối thiểu thông thường:
-\[
-    \hat{\boldsymbol w} = (\boldsymbol X^\top \boldsymbol X)^{-1}\boldsymbol X^\top \boldsymbol y .
-\]
-\noindent Phương sai sai số là $\hat\sigma^2 = \mathrm{RSS}/(n-k-1)$ với $k$ là số biến đầu vào (không tính hệ số chặn), và sai số chuẩn của hệ số là căn bậc hai các phần tử đường chéo của $\hat\sigma^2(\boldsymbol X^\top \boldsymbol X)^{-1}$ (công thức 8.17 và 8.18 của~\cite{bui2023phantichdulieu}). Mỗi hệ số được kiểm định t với giả thuyết $H_0: w_i = 0$, và cả mô hình được kiểm định F với giả thuyết mọi hệ số góc bằng 0. Nhóm cũng tính thêm sai số chuẩn bền vững với phương sai thay đổi (HC3) để đối chiếu.
-
-\paragraph{Kết quả ước lượng.}
-Bảng~\ref{tab:m1coef} cho kết quả trên tập huấn luyện (\nTrain{} dòng). Mô hình giải thích \mOneRsqPct{}\% phương sai của giá ($R^2 = \mOneRsq$), độ lệch chuẩn của phần dư là $\hat\sigma = \mOneSigma$ USD, và kiểm định F có $F = \mOneF{}$ với 4 và \mOneDf{} bậc tự do (p nhỏ hơn $10^{-16}$).
-
-\begin{table}[htbp]
-    \centering
-    \caption{Hệ số ước lượng của M1 trên tập huấn luyện}
-    \label{tab:m1coef}
-    \input{generated/m1_coef}
-\end{table}
-
-Theo kiểm định t, mọi hệ số đều có ý nghĩa thống kê (giá trị $|t|$ nhỏ nhất là \mOneTMin{}). Sai số chuẩn HC3 lớn hơn sai số chuẩn thông thường, nhiều nhất ở \texttt{carat} (\mOneHcCarat{} so với \mOneSeCarat{}), nên các giá trị $t$ thông thường quá lớn. Tuy vậy, với HC3 giá trị $|t|$ nhỏ nhất của các hệ số góc vẫn là \mOneHcMinT{}, nên không hệ số nào mất ý nghĩa. VIF của bốn biến nằm giữa \mOneVifMin{} và \mOneVifMax{}, dưới ngưỡng 2 trong bảng của giáo trình, nên bốn biến không cộng tuyến với nhau.
-
-\paragraph{Phần dư.}
-Hình~\ref{fig:m1resid} cho thấy các giả định về sai số không thoả với giá thô.
-\begin{itemize}
-    \item \textbf{Phương sai không đổi bị vi phạm.} Độ lệch chuẩn của phần dư tăng từ \mOneSdMin{} USD ở thập phân vị thứ hai của giá dự đoán, lên \mOneSdMax{} USD ở thập phân vị cao nhất, gấp \mOneSdRatio{} lần. Kiểm định Breusch-Pagan cho $\mathrm{LM} = \mOneBP{}$ với 4 bậc tự do, p nhỏ hơn $10^{-16}$, nên bác bỏ phương sai không đổi.
-    \item \textbf{Phân phối chuẩn bị vi phạm.} Phần dư có hệ số bất đối xứng \mOneSkew{} và độ nhọn dư \mOneKurt{}. Đồ thị Q-Q lệch khỏi đường thẳng ở cả hai đuôi, và kiểm định Jarque-Bera cho thống kê \mOneJB{}, bác bỏ phân phối chuẩn.
-    \item \textbf{Trung bình sai số không đều và giá dự đoán âm.} Phần dư theo giá dự đoán tạo thành một đường cong, không phải một dải phẳng quanh 0, và \mOneNegShare{}\% giá dự đoán của tập huấn luyện nhỏ hơn 0 (mọi viên đó có carat không quá \mOneMaxCaratNeg{}).
-\end{itemize}
-Giáo trình đưa phương sai sai số không đổi vào các giả thiết Gauss--Markov và nêu hệ quả khi giả thiết này bị vi phạm: các ước lượng hệ số vẫn không chệch nhưng không còn hiệu quả (mục 7.6 của~\cite{bui2023phantichdulieu}). Công thức sai số chuẩn thông thường dựa trên giả thiết đó, nên sai số chuẩn, kiểm định t và F cũng không còn đáng tin (suy ra của nhóm, giáo trình không nêu riêng điều này). Đường cong của phần dư còn cho thấy dạng tuyến tính chưa đúng, nên các hệ số mô tả độ dốc trung bình, không phải một quy luật đúng ở mọi mức giá. Phần phân tích dữ liệu (mục~\ref{sec:data}) cho thấy luỹ thừa Box-Cox tốt nhất của giá là $\lambda = \boxcoxLambda$, nên đây là lý do để các mô hình M2 đến M5 dự đoán logarit của giá.
+\paragraph{Kết quả, phần dư và diễn giải.}
+Trên tập huấn luyện M1 có $R^2 = \mOneRsq$, $\hat\sigma = \mOneSigma$ USD và $F = \mOneF$ với 4 và \mOneDf{} bậc tự do ($p < 10^{-16}$; hệ số ở Bảng~\ref{tab:m1coef}, Phụ lục). Mọi hệ số có ý nghĩa: $|t|$ nhỏ nhất là \mOneTMin{}, và \mOneHcMinT{} với sai số chuẩn HC3 (lớn hơn sai số chuẩn thông thường, nhiều nhất ở \texttt{carat}: \mOneHcCarat{} so với \mOneSeCarat{}); VIF từ \mOneVifMin{} đến \mOneVifMax{}, dưới ngưỡng 2 của giáo trình. Các giả định về sai số không thoả (Hình~\ref{fig:m1resid}): độ lệch chuẩn của phần dư tăng từ \mOneSdMin{} USD ở thập phân vị thứ hai của giá dự đoán lên \mOneSdMax{} USD ở thập phân vị cao nhất (gấp \mOneSdRatio{} lần) và Breusch--Pagan (mục 8.3.2 của~\cite{bui2023phantichdulieu}) cho $\mathrm{LM} = \mOneBP$ ($p < 10^{-16}$); độ nhọn dư là \mOneKurt{} và Jarque--Bera bằng \mOneJB{}; phần dư theo giá dự đoán cong, và \mOneNegShare{}\% giá dự đoán là số âm (mọi viên đó có carat không quá \mOneMaxCaratNeg). Khi phương sai thay đổi, hệ số vẫn không chệch nhưng không còn hiệu quả (mục 7.6 của~\cite{bui2023phantichdulieu}), và sai số chuẩn thông thường cùng các kiểm định t, F không còn đáng tin (suy luận của nhóm). Giữ các biến khác cố định, thêm một carat đi kèm giá cao hơn \mOneBCarat{} USD, và tăng một mức \texttt{cut}, \texttt{color} hoặc \texttt{clarity} đi kèm giá cao hơn \mOneBCut{}, \mOneBColor{} và \mOneBClarity{} USD, như nhau cho viên rẻ và viên đắt; hệ số chặn (\mOneBIntercept{} USD, ở carat bằng 0) nằm ngoài dữ liệu nên không được diễn giải. Phương sai thay đổi, đuôi dày, độ cong và giá âm là lý do để M2 đến M5 dự đoán logarit của giá.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.9\textwidth]{figures/fig_m1_residuals}
+    \includegraphics[width=\textwidth]{figures/fig_m1_residuals}
     \caption{Phần dư của M1 trên tập huấn luyện: theo giá dự đoán (trái), độ lệch chuẩn theo thập phân vị của giá dự đoán (giữa) và Q-Q plot (phải)}
     \label{fig:m1resid}
 \end{figure}
 
-\paragraph{Diễn giải hệ số, chỉ từ kết quả mô hình.}
-Giữ các biến khác cố định, theo Bảng~\ref{tab:m1coef}:
-\begin{itemize}
-    \item Thêm một carat đi kèm giá cao hơn \mOneBCarat{} USD.
-    \item Tăng một mức \texttt{cut} đi kèm giá cao hơn \mOneBCut{} USD, một mức \texttt{color} cao hơn \mOneBColor{} USD và một mức \texttt{clarity} cao hơn \mOneBClarity{} USD.
-    \item Mỗi bước này có cùng số đô la cho viên giá thấp và viên giá cao. Phần dư cho thấy độ phân tán của sai số tăng theo giá, nên một bước cố định là mô tả kém ở hai đầu khoảng giá.
-    \item Hệ số chặn \mOneBIntercept{} USD là giá dự đoán tại carat bằng 0 và mọi mã bằng 0. Điểm này nằm ngoài dữ liệu (carat nhỏ nhất là \carMin{}), nên nhóm không diễn giải nó.
-\end{itemize}
-
-\paragraph{Độ đo.}
-Các độ đo của M1 nằm ở Bảng~\ref{tab:eval-metrics} (kiểm định chéo 5 phần trên tập huấn luyện và tập kiểm tra); mô hình trên tập kiểm tra được huấn luyện trên toàn bộ tập huấn luyện và chấm đúng một lần. Chúng gần nhau (MAE \mOneTestMAE{} so với \mOneCvMAE{} USD, $R^2$ \mOneTestRsq{} so với \mOneCvRsq{}), nên mô hình không quá khớp. Giá trung bình của tập kiểm tra là \meanPriceTest{} USD so với \meanPriceTrain{} USD ở tập huấn luyện, chênh \meanPriceDiff{} USD với sai số chuẩn \meanPriceDiffSe{} USD ($z = \meanPriceDiffZ$), một chênh lệch mà cách chia ngẫu nhiên có thể tạo ra. Trên tập kiểm tra có \mOneNegShareTest{}\% dự đoán âm.
-
-\paragraph{Vai trò của M1.}
-$R^2 = \mOneRsq$ (trên tập huấn luyện) nghe cao, nhưng trên tập kiểm tra sai số tuyệt đối trung bình là \mOneTestMAPE{}\% giá thực (MAPE, định nghĩa ở mục~\ref{sec:eval-method}). M1 vi phạm các giả định về phương sai không đổi và phân phối chuẩn, nên sai số chuẩn thông thường và các kiểm định của nó không đáng tin, và nó cho giá dự đoán âm. M1 là mốc để so sánh với bốn mô hình còn lại.
-
 \subsection{Mô hình M2: logarit của giá và của carat}
 \label{sec:m2}
-
-\paragraph{Mô hình và lý do.}
-M2 dự đoán logarit của giá từ logarit của \texttt{carat} và cùng ba mã số nguyên như M1:
+M2 dự đoán logarit (tự nhiên) của giá từ logarit của \texttt{carat} và cùng ba mã số nguyên như M1:
 \begin{equation}
     \log(\text{price}) = w_0 + w_1\,\ell + w_2\,\text{cut} + w_3\,\text{color} + w_4\,\text{clarity} + \epsilon ,
     \label{eq:m2}
 \end{equation}
-\noindent với $\ell = \log(\texttt{carat}) - \overline{\log(\texttt{carat})}$ (trừ trung bình trên tập huấn luyện; $\ell = 0$ ứng với carat \mFiveGeoMeanCarat{}), dùng chung cho M2 đến M5. Logarit của giá có ba lý do: luỹ thừa Box-Cox tốt nhất là $\lambda = \boxcoxLambda$ (mục~\ref{sec:data}), độ lệch chuẩn phần dư của M1 tăng \mOneSdRatio{} lần theo giá dự đoán trong khi trên thang logarit một sai số cố định là một tỉ lệ cố định của giá, và M1 cho \mOneNegShare{}\% giá dự đoán âm còn $e^{\hat y}$ luôn dương. Logarit của \texttt{carat} được chọn vì giá theo carat cong trên thang gốc nhưng gần thẳng khi cả hai biến lấy logarit (hình~\ref{fig:price_carat}). M2 đổi hai thứ cùng lúc, nên khoảng cách giữa M1 và M2 là tác dụng chung của hai phép biến đổi. Ở đây và về sau $\log$ là logarit tự nhiên. Để trở về đô la, vì trung bình của $e^{\epsilon}$ lớn hơn 1, nhóm nhân $e^{\hat y}$ với hệ số smearing của Duan~\cite{duan1983}. Phương pháp này không cần giả định sai số có phân phối chuẩn, nhưng cần các $e_i$ có cùng phân phối ở mọi mức giá, và nó đưa về giá trị trung bình của giá, không phải trung vị:
+\noindent với $\ell = \log(\texttt{carat}) - \overline{\log(\texttt{carat})}$ (trừ trung bình trên tập huấn luyện; $\ell = 0$ ứng với carat \mFiveGeoMeanCarat{}), dùng chung cho M2 đến M5. Logarit của giá được chọn vì Box--Cox cho $\lambda$ gần 0 (mục~\ref{sec:data}), vì trên thang logarit một sai số cố định là một tỉ lệ cố định của giá, và vì $e^{\hat y}$ luôn dương; logarit của \texttt{carat} vì giá theo carat gần thẳng khi cả hai biến lấy logarit. Để trở về đô la, vì trung bình của $e^{\epsilon}$ lớn hơn 1, nhóm nhân $e^{\hat y}$ với hệ số smearing của Duan~\cite{duan1983}; cách này không cần sai số có phân phối chuẩn nhưng cần các $e_i$ có cùng phân phối ở mọi mức giá, và nó đưa về giá trị trung bình của giá, không phải trung vị:
 \begin{equation}
     \widehat{\text{price}} = e^{\hat y}\cdot s , \qquad s = \frac{1}{n}\sum_{i=1}^{n} e^{e_i} ,
     \label{eq:duan}
 \end{equation}
-\noindent với $e_i$ là phần dư trên thang logarit của các dòng dùng để ước lượng. Khi tính độ đo kiểm định chéo, $s$ được ước lượng lại trên các dòng huấn luyện của từng phần; các giá trị $s$ = \mTwoDuan, \mThreeDuan, \mFourDuan, \mFiveDuan{} cho M2 đến M5 là của lần khớp trên toàn tập huấn luyện.
+\noindent với $e_i$ là phần dư trên thang logarit của các dòng dùng để ước lượng ($s$ ước lượng lại trong từng phần khi kiểm định chéo; trên toàn tập huấn luyện $s$ = \mTwoDuan, \mThreeDuan, \mFourDuan, \mFiveDuan{} cho M2 đến M5).
 
-\paragraph{Diễn giải và phần dư.}
-Bảng~\ref{tab:m2coef} cho các hệ số của M2. M2 có $R^2 = \mTwoRsqLog$ trên thang logarit và mọi hệ số có ý nghĩa cả với sai số chuẩn HC3. Hệ số $w_1 = \mTwoElast$ (khoảng tin cậy 95\% từ \mTwoElastLo{} đến \mTwoElastHi) là độ co giãn: giữ ba hạng cố định, carat lớn hơn 1\% đi kèm giá dự đoán cao hơn khoảng \mTwoElast\%. Lên một mức hạng thì giá nhân với $e^{w}$: khoảng 3.2\% cho \texttt{cut}, 8.1\% cho \texttt{color}, 13.1\% cho \texttt{clarity}, cùng một tỉ lệ cho mọi bước. % HAND: 3.2, 8.1, 13.1 từ models/M2_log_price_ols.ipynb, ô markdown 9 ("Grades. One level up ...")
-Tỉ số độ lệch chuẩn phần dư giữa các thập phân vị là \mTwoSdRatio{} trên thang logarit, nơi một sai số gần tỉ lệ với giá (không so trực tiếp với \mOneSdRatio{} của M1 tính bằng USD, mục~\ref{sec:eval-assume}), và Breusch-Pagan và Jarque-Bera vẫn bác bỏ. Trung bình phần dư theo 20 nhóm phân vị của carat chạy từ $-0.119$ đến $+0.094$, nên đường thẳng theo $\ell$ chưa theo đúng dữ liệu. % HAND: -0.119, +0.094 từ models/results/m2.json, diagnostics.mean_residual_by_carat_group_min/max; 20 nhóm từ models/M2_log_price_ols.ipynb ô 14 (pd.qcut(train.carat, 20))
+\paragraph{Phần dư và diễn giải.}
+M2 có $R^2 = \mTwoRsqLog$ trên thang logarit và mọi hệ số có ý nghĩa cả với HC3 (Bảng~\ref{tab:m2coef}, Phụ lục). Breusch--Pagan và Jarque--Bera vẫn bác bỏ (mục~\ref{sec:eval-assume}), và trung bình phần dư theo 20 nhóm phân vị của carat chạy từ $-0.119$ đến $+0.094$, nên đường thẳng theo $\ell$ chưa theo đúng dữ liệu. % HAND: -0.119, +0.094 từ models/results/m2.json, diagnostics.mean_residual_by_carat_group_min/max; 20 nhóm từ models/M2_log_price_ols.ipynb ô 14 (pd.qcut(train.carat, 20))
+Hệ số $w_1 = \mTwoElast$ (khoảng tin cậy 95\% từ \mTwoElastLo{} đến \mTwoElastHi) là độ co giãn: giữ ba hạng cố định, carat lớn hơn 1\% đi kèm giá dự đoán cao hơn khoảng \mTwoElast\%. Lên một mức hạng thì giá nhân với $e^{w}$: khoảng 3.2\% cho \texttt{cut}, 8.1\% cho \texttt{color}, 13.1\% cho \texttt{clarity}, cùng một tỉ lệ cho mọi bước. % HAND: 3.2, 8.1, 13.1 từ models/M2_log_price_ols.ipynb, ô markdown 9 ("Grades. One level up ...")
 
-\begin{table}[!htbp]
-    \centering
-    \footnotesize
-    \caption{Hệ số ước lượng của M2 trên tập huấn luyện (thang logarit của giá)}
-    \label{tab:m2coef}
-    \input{generated/m2_coef}
-\end{table}
+\subsection{Mô hình M3: biến giả cho ba hạng}
+\label{sec:m3}
+M3 giữ biến phụ thuộc và $\ell$ của M2, chỉ thay ba mã số nguyên bằng biến giả:
+\begin{equation}
+    \log(\text{price}) = w_0 + w_1\,\ell + \sum_{c} \alpha_c\, D^{\text{cut}}_{c} + \sum_{k} \beta_k\, D^{\text{color}}_{k} + \sum_{m} \gamma_m\, D^{\text{clarity}}_{m} + \epsilon ,
+    \label{eq:m3}
+\end{equation}
+\noindent trong đó $D^{\text{cut}}_{c} = 1$ nếu viên có \texttt{cut} ở mức $c$, và mỗi hạng bỏ mức tham chiếu (Fair, J, I1), nên M3 có \mThreeK{} tham số. Mã số nguyên buộc mọi bước giữa hai mức liền nhau có cùng tác động; các hệ số biến giả (Bảng~\ref{tab:m3coef}, Phụ lục) cho thấy không phải vậy: bước từ I1 lên SI2 là 0.4332, trong khi M2 gán cho mỗi bước \texttt{clarity} 0.1228 và sáu bước sau chỉ từ 0.07 đến 0.16; các bước của \texttt{cut} nhỏ dần từ 0.078 (Fair lên Good) xuống 0.020 (Premium lên Ideal). % HAND: các bước là hiệu hai hệ số liền nhau của generated/m3_coef.tex; 0.1228 là hệ số clarity của generated/m2_coef.tex
+Kiểm định F lồng nhau bác bỏ ràng buộc các bước bằng nhau của M2 ($F = \nestTwoThreeF$ với \nestTwoThreeDfOne{} và \nestTwoThreeDfTwo{} bậc tự do; mục~\ref{sec:design}).
 
-\begin{table}[!htbp]
+\paragraph{Diễn giải, chỉ từ kết quả mô hình.}
+Mọi hệ số có ý nghĩa cả với HC3. Độ co giãn theo carat là \mThreeElast{} (khoảng tin cậy 95\% từ \mThreeElastLo{} đến \mThreeElastHi); vì trung bình phần dư theo 20 nhóm carat vẫn từ $-0.116$ đến $+0.082$, đây là độ co giãn trung bình trên các cỡ carat. % HAND: -0.116, +0.082 từ models/results/m3.json, diagnostics.mean_residual_by_carat_group_min/max
+Giữ carat và hai hạng kia cố định, Ideal cao hơn Fair \mThreePremCutIdeal\%, D cao hơn J \mThreePremColorD\%, IF cao hơn I1 \mThreePremClarityIF\%; trong mỗi hạng, phần trăm tăng dần theo thứ tự các mức, lớn nhất ở \texttt{clarity}, nhỏ nhất ở \texttt{cut}. Nhìn riêng thì Ideal có giá trung bình thấp nhất (mục~\ref{sec:data}), nhưng khi giữ carat cố định thì Ideal cao nhất, tính trung bình trên các cỡ carat. Nhóm dùng M3 để đọc hệ số (\texttt{eda/\allowbreak MODEL\_\allowbreak DECISION.md}) vì mỗi tác động là một hệ số, còn ở M4 và M5 tác động của carat trải trên 31 hệ số spline. % HAND: 31 cột spline, models/results/m4.json (spline_01 đến spline_31)
+
+\subsection{Mô hình M4: đường cong spline theo logarit carat}
+\label{sec:m4}
+M4 giữ các biến giả của M3 và thay đường thẳng $w_1\ell$ bằng một đường cong:
+\begin{equation}
+    \log(\text{price}) = w_0 + \sum_{j=1}^{31} \theta_j\, B_j(\ell) + \bigl[\text{các biến giả của M3}\bigr] + \epsilon ,
+    \label{eq:m4}
+\end{equation}
+\noindent với $B_j$ là hàm cơ sở B-spline bậc ba của $\ell$ (chương 5 của~\cite{hastie2009}), 30 nút tại các phân vị của $\ell$ (tính lại trong mỗi phần khi kiểm định chéo), kéo dài thành đường thẳng ngoài hai nút ngoài cùng; có 31 cột spline (không có cột hằng số vì đã có $w_0$) và \mFourK{} tham số. % HAND: 31 cột, models/M4_log_carat_spline.ipynb ô 3 (SplineTransformer(n_knots=30, degree=3, knots="quantile", include_bias=False, extrapolation="linear")) và models/results/m4.json
+Lý do là phần dư theo nhóm carat của M3 không nằm quanh 0. Số nút được chọn bằng quy tắc một sai số chuẩn (mục 7.10 của~\cite{hastie2009}; Bảng~\ref{tab:design}): phương án ít tham số nhất có RMSE cách RMSE thấp nhất không quá một sai số chuẩn giữa các phần (quy tắc cố định trước khi chạy; dùng sai số chuẩn không ghép cặp, khoảng 0.0006, là lựa chọn sau khi xem kết quả đầu tiên). Lên 60 nút RMSE chỉ giảm thêm 0.0003 với 30 tham số nữa (sai số chuẩn ghép cặp 0.0001), nên quy tắc chọn 30 nút. Danh sách phương án được mở rộng sau kết quả đầu tiên, nên có nguy cơ khớp quá mức với tiêu chí chọn~\cite{cawley2010}; tập kiểm tra là phép kiểm tra độc lập. % HAND: 0.0003 (0.0001) từ eda/MODEL_DECISION.md dòng 66; 0.0006 = models/results/m4.json cv.RMSE_log.std_error (0.00057); nguồn của câu cuối: eda/MODEL_DECISION.md dòng 11
+
+\paragraph{Diễn giải M4.}
+Mỗi $B_j$ chỉ khác 0 trên vài khoảng nút liền nhau, nên một $\theta_j$ riêng lẻ không có nghĩa; nhóm kiểm định cả khối (M4 so với M3: $F = \mFourFNonlin$ với \mFourFNonlinDfNum{} và \mFourFNonlinDfDen{} bậc tự do, $p < 10^{-16}$; các khối khác ở Bảng~\ref{tab:joint}, Phụ lục) và đọc tác động của carat qua đường cong. Trên Hình~\ref{fig:fitted} (Phụ lục), đường của M4 và M5 có các bậc nhỏ gần 1.0 và 1.5 carat, nơi các viên cùng hạng dồn lại; sau viên cùng hạng cuối cùng (khoảng 1.8 carat), khoảng cách giữa các đường không được dữ liệu kiểm chứng. % HAND: 1.0 và 1.5 carat đọc từ figures/fig_fitted_curves.png (kiểm bằng mắt); 1.8: common.load_train(), Very Good/G/VS2, carat lớn nhất 1.83
+Biến giả của M4 đọc như M3, với phần trăm gần bằng và cùng thứ tự các mức (Bảng~\ref{tab:premium}, Phụ lục; Ideal so với Fair \mFourPremCutIdeal\%). % HAND: từ models/results/m3.json và m4.json
+Đường cong giảm RMSE của $\log$ giá nhiều nhất trong các bước từ M2 đến M5 (mục~\ref{sec:eval-metrics}), dù không làm phần dư đều hơn (tỉ số độ lệch chuẩn giữa các thập phân vị \mFourSdRatio{} so với \mThreeSdRatio{} của M3).
+
+\subsection{Mô hình M5: tương tác giữa carat và cut}
+\label{sec:m5}
+M5 thêm vào M4 tích của $\ell$ với các biến giả của \texttt{cut}:
+\begin{equation}
+    \log(\text{price}) = \bigl[\text{các số hạng của M4}\bigr] + \sum_{c} \delta_c\, \ell\, D^{\text{cut}}_{c} + \epsilon ,
+    \label{eq:m5}
+\end{equation}
+\noindent nên độ dốc theo $\ell$ của mỗi mức \texttt{cut} khác Fair một lượng $\delta_c$ (4 cột mới, \mFiveK{} tham số); M2 đến M4 giả định phần trăm của mỗi mức hạng như nhau ở mọi cỡ carat. Trong các tương tác được thử trên nền M4 (Bảng~\ref{tab:design}), carat $\times$ \texttt{cut} giảm RMSE nhiều nhất; thêm cả hai tương tác kia chỉ giảm tiếp 0.0005 với 13 cột nữa, nhỏ hơn sai số chuẩn giữa các phần (\mFiveCvSeRMSElog), nên nhóm không thêm chúng. % HAND: 0.0005 = 0.1162 - 0.1157 (eda/MODEL_DECISION.md dòng 20); 13 = 7 cột clarity + 6 cột color
+Kiểm định F cho bốn tích có $F = \mFiveFInter$ với \mFiveFInterDfNum{} và \mFiveDf{} bậc tự do, và kiểm định Wald dùng HC3 cho $\chi^2 = \mFiveWald$ với 4 bậc tự do (cả hai có $p < 10^{-16}$; các khối khác ở Bảng~\ref{tab:joint}, Phụ lục).
+
+\paragraph{Diễn giải biến giả của \texttt{cut}.}
+Vì $\ell$ đã trừ trung bình, $\alpha_c$ là chênh lệch so với Fair tại carat \mFiveGeoMeanCarat{} (Good \mFivePremCutGood\%, Ideal \mFivePremCutIdeal\%); ở carat khác, phần trăm là $100\bigl(e^{\alpha_c + \delta_c \ell} - 1\bigr)$ (Bảng~\ref{tab:extras-delta-method}, Phụ lục, phần đầu). Cả bốn $\delta_c$ đều dương (Good \deltaGood{}, Very Good \deltaVeryGood{}, Premium \deltaPremium{}, Ideal \deltaIdeal{}; sai số chuẩn HC3 khoảng 0.016), nên mọi mức chênh tăng theo carat; khoảng tin cậy 95\% của $\delta$ của Premium (\deltaPremiumLo{} đến \deltaPremiumHi) chỉ vừa tách khỏi 0. Theo khoảng tin cậy của phương pháp delta với ma trận hiệp phương sai HC3 trong cùng bảng, về thứ tự giữa các mức, ba phát biểu đứng được: Premium cao hơn Ideal ở 0.3 carat, Ideal cao nhất từ 0.7 carat, Premium thấp hơn Very Good từ 1.5 carat. Không tách được khỏi 0: Good và Very Good so với Fair ở 0.3 carat (Fair chỉ có \fairBelowSmall{} viên dưới 0.4 carat, nên đó là phép kéo dài của một độ dốc thẳng), Good so với Fair và Premium so với Ideal ở 0.5 carat, và Premium so với Very Good ở 1.0 carat, nơi chênh lệch tương đối là \dmRel\% giá của Very Good (khoảng từ \dmRelLo\% đến $+\dmRelHi$\%), hay \dmPP{} điểm phần trăm tính trên mức chênh so với Fair (khoảng từ \dmPPLo{} đến $+\dmPPHi$). Thứ tự các mức đổi theo carat, nên thứ tự của M3 chỉ là mức trung bình. % HAND: mọi phát biểu đọc được ở bảng tab:extras-delta-method (0.3 đến 1.5 carat; mọi cặp đến 2.0 carat ở models/results/extras.json, delta_method_m5.pairs); make_figures.py kiểm tra delta_method_m5.report_claims đều đúng
+
+\paragraph{Phần dư ở hai đầu.}
+Trung bình phần dư của M5 là $+\tailLoMeanFive$ ở \tailLoNFive{} viên có logarit giá dự đoán dưới 6.0 và $\tailHiMeanFive$ ở \tailHiNFive{} viên trên 9.8, cùng dấu ở M2 đến M5 (đầu dưới từ $+\tailLoMeanFive$ đến $+\tailLoMeanThree$, đầu trên từ $\tailHiMeanTwo$ đến $\tailHiMeanFour$); điều này phù hợp với việc giá trong dữ liệu bị chặn ở hai đầu khoảng giá (mục~\ref{sec:data}) mà dạng hàm không biết (nhóm không xác nhận được nguyên nhân).
+
+\subsection{Tổng hợp thiết kế, chọn biến và kiểm định lồng nhau}
+\label{sec:design}
+Bảng~\ref{tab:design} nối mỗi quyết định với bằng chứng của nó trong kiểm định chéo (\texttt{eda/\allowbreak MODEL\_\allowbreak DECISION.md}); tập kiểm tra không được dùng cho quyết định nào, và các phương án phức tạp hơn bị loại khi chỉ giảm RMSE không quá khoảng một sai số chuẩn giữa các phần.
+
+\begin{table}[htbp]
     \centering
     \scriptsize
     \caption{Các quyết định thiết kế và bằng chứng (kiểm định chéo trên tập huấn luyện). Số dạng 0.xxxx là RMSE của logarit giá; MAE tính bằng USD, MAPE bằng phần trăm}
@@ -140,107 +124,19 @@ Tỉ số độ lệch chuẩn phần dư giữa các thập phân vị là \mTw
         \textbf{Quyết định} & \textbf{Bằng chứng} & \textbf{Lựa chọn} \\
         \midrule
         % HAND: các số gõ tay trong bảng này chép từ eda/MODEL_DECISION.md, bảng "Result of each decision", dòng 16 đến 22 (dòng ghi ở cuối mỗi hàng)
-        Biến phụ thuộc & Box-Cox cho $\lambda = \boxcoxLambda$. M1 (giá thô): MAE \mOneCvMAE{} USD, MAPE \mOneCvMAPE\%. M2 (logarit giá): MAE \mTwoCvMAE{} USD, MAPE \mTwoCvMAPE\%, nhưng bước này đổi hai thứ cùng lúc. & $\log(\text{price})$ \\ % dòng 16
+        Biến phụ thuộc & Box--Cox cho $\lambda = \boxcoxLambda$. M1 (giá thô): MAE \mOneCvMAE{} USD, MAPE \mOneCvMAPE\%. M2 (logarit giá): MAE \mTwoCvMAE{} USD, MAPE \mTwoCvMAPE\%, nhưng bước này đổi hai thứ cùng lúc. & $\log(\text{price})$ \\ % dòng 16
         Mã hoá hạng & Biến giả 0.1340, mã số nguyên 0.1466 (sai số chuẩn của M2 0.0007). & Biến giả \\ % dòng 17
         Dạng của carat & Đường thẳng 0.1340; đa thức bậc ba 0.1265; spline 12 / 20 / 30 / 40 / 60 nút: 0.1203 / 0.1193 / 0.1185 / 0.1183 / 0.1182; bậc thang mỗi 0.1 carat trên đa thức bậc ba 0.1190. & Spline bậc ba của $\log(\texttt{carat})$, 30 nút \\ % dòng 19
         Tương tác & Không có 0.1185; carat $\times$ \texttt{cut} 0.1162; carat $\times$ \texttt{clarity} 0.1180; carat $\times$ \texttt{color} 0.1185; cả ba 0.1157. & Chỉ carat $\times$ \texttt{cut} \\ % dòng 20
         \texttt{depth}, \texttt{table} & Đường thẳng và biến giả: 0.1340 dù có hay không. Spline 30 nút và carat $\times$ \texttt{cut}: 0.1160 khi có cả hai, 0.1162 khi không. Chọn biến tiến và lùi theo AIC, BIC chỉ giữ \texttt{carat}, \texttt{cut}, \texttt{color}, \texttt{clarity}. & Không dùng \\ % dòng 18
-        $x$, $y$, $z$ & Thêm $\log(x\cdot y\cdot z)$: 0.1159; thêm $x$, $y$, $z$: 0.1156; không thêm: 0.1162. Mức giảm tốt nhất 0.0006, khoảng một sai số chuẩn không ghép cặp; MAE gần như không đổi (356 và 359 so với 358 USD). & Không dùng \\ % dòng 22
+        $x$, $y$, $z$ & Thêm $\log(x\cdot y\cdot z)$: 0.1159; thêm $x$, $y$, $z$: 0.1156; không thêm: 0.1162. Mức giảm lớn nhất 0.0006, khoảng một sai số chuẩn không ghép cặp; MAE gần như không đổi (356 và 359 so với 358 USD). & Không dùng \\ % dòng 22
         Điều chuẩn & Ridge trên thiết kế đầy đủ nhất cho cùng RMSE với OLS (0.1157); chênh lệch giữa sai số huấn luyện và kiểm định chéo 0.0003. & Không dùng \\ % dòng 21
         \bottomrule
     \end{tabularx}
 \end{table}
 
-\subsection{Mô hình M3: biến giả cho ba hạng}
-\label{sec:m3}
+\paragraph{Chọn biến tiến và lùi.}
+Theo mục 8.4.1 của giáo trình~\cite{bui2023phantichdulieu}, nhóm chọn biến theo khối trên logarit giá của tập huấn luyện bằng AIC, BIC (công thức 8.28, 8.29) và kiểm định F riêng phần của khối được thêm hoặc bỏ (Bảng~\ref{tab:extras-selection}, Phụ lục). Chọn tiến từ mô hình chỉ có hệ số chặn thêm lần lượt \texttt{carat}, \texttt{clarity}, \texttt{color}, \texttt{cut} rồi dừng, vì thêm \texttt{depth} làm cả AIC và BIC tăng ($F = \selDepthF$, $p = \selDepthP$); chọn lùi từ cả sáu khối bỏ \texttt{table} ($p = \selTableP$) rồi \texttt{depth} và dừng. Cả hai hướng đi đến đúng bốn biến đầu vào của năm mô hình.
 
-\paragraph{Mô hình và lý do.}
-M3 giữ biến phụ thuộc và $\ell$ của M2, chỉ thay ba mã số nguyên bằng biến giả:
-\begin{equation}
-    \log(\text{price}) = w_0 + w_1\,\ell + \sum_{c} \alpha_c\, D^{\text{cut}}_{c} + \sum_{k} \beta_k\, D^{\text{color}}_{k} + \sum_{m} \gamma_m\, D^{\text{clarity}}_{m} + \epsilon ,
-    \label{eq:m3}
-\end{equation}
-\noindent trong đó $D^{\text{cut}}_{c} = 1$ nếu viên có \texttt{cut} ở mức $c$, và mỗi hạng bỏ mức tham chiếu (Fair, J, I1), nên M3 có \mThreeK{} tham số. Mã số nguyên buộc mọi bước giữa hai mức liền nhau có cùng tác động; nếu điều đó đúng thì hệ số biến giả sẽ tăng đều, nhưng Bảng~\ref{tab:m3coef} cho thấy không phải vậy. Bước từ I1 lên SI2 có hệ số 0.4332, trong khi M2 gán cho mỗi bước \texttt{clarity} 0.1228 và sáu bước sau chỉ từ 0.07 đến 0.16; các bước của \texttt{cut} nhỏ dần từ 0.078 (Fair lên Good) xuống 0.020 (Premium lên Ideal). % HAND: các bước là hiệu hai hệ số liền nhau của generated/m3_coef.tex, tính bằng scratchpad/check_claims.py; 0.1228 là hệ số clarity của generated/m2_coef.tex
-
-\begin{table}[!htbp]
-    \centering
-    \footnotesize
-    \setlength{\tabcolsep}{4pt}
-    \caption{Hệ số ước lượng của M3 trên tập huấn luyện. Mức tham chiếu: Fair, J, I1. Cột cuối là $100(e^{b}-1)$}
-    \label{tab:m3coef}
-    \input{generated/m3_coef}
-\end{table}
-
-\paragraph{Diễn giải, chỉ từ kết quả mô hình.}
-Mọi hệ số có ý nghĩa cả với sai số chuẩn HC3. Độ co giãn theo carat là \mThreeElast{} (khoảng tin cậy 95\% từ \mThreeElastLo{} đến \mThreeElastHi). Khoảng này chỉ phản ánh sai số lấy mẫu trong chính M3, mà phần dư theo nhóm carat (bên dưới) cho thấy dạng đường thẳng chưa đúng, nên đây là độ co giãn trung bình trên các cỡ carat của dữ liệu. Giữ carat và hai hạng kia cố định, Ideal cao hơn Fair \mThreePremCutIdeal\%, D cao hơn J \mThreePremColorD\%, IF cao hơn I1 \mThreePremClarityIF\%. Trong mỗi hạng, phần trăm tăng dần theo thứ tự các mức mà tài liệu của dữ liệu liệt kê, và khoảng chênh lớn nhất ở \texttt{clarity}, nhỏ nhất ở \texttt{cut}. Nhìn riêng thì Ideal có giá trung bình thấp nhất (mục~\ref{sec:data}), nhưng khi giữ carat cố định thì Ideal cao nhất, tính trung bình trên các cỡ carat (M5 cho thấy thứ tự này đổi theo carat, mục~\ref{sec:m5}). Nhóm dùng M3 để đọc hệ số (\texttt{eda/\allowbreak MODEL\_\allowbreak DECISION.md}) vì tác động của carat là một hệ số và mỗi mức hạng là một hệ số, còn ở M4 và M5 tác động của carat trải trên 31 hệ số spline. % HAND: 31 cột spline, models/results/m4.json (spline_01 đến spline_31)
-
-\paragraph{Cộng tuyến, phần dư và độ đo.}
-VIF của từng cột biến giả lên tới \mThreeVifMax{}, điều bình thường khi các cột của một hạng loại trừ nhau; VIF tổng quát $\mathrm{GVIF}^{1/(2\,df)}$ (đưa về thang của độ lệch chuẩn) lớn nhất chỉ \mThreeGvifAdjMax{}, ở $\ell$; các khối \texttt{cut}, \texttt{color}, \texttt{clarity} chỉ tới 1.02. % HAND: 1.02 = max GVIF_adjusted của cut/color/clarity, models/results/m3.json gvif
-Trung bình phần dư theo 20 nhóm carat vẫn từ $-0.116$ đến $+0.082$: biến giả không sửa dạng đường thẳng theo $\ell$. % HAND: -0.116, +0.082 từ models/results/m3.json, diagnostics.mean_residual_by_carat_group_min/max
-So với M2, RMSE của logarit giá giảm từ \mTwoCvRMSElog{} xuống \mThreeCvRMSElog{} (mức giảm ghép cặp \mThreeGainRMSElog, sai số chuẩn \mThreeGainSeRMSElog, ở cả \mThreeGainFoldsRMSElog{} phần) và MAE giảm \mThreeGainMAE{} USD.
-
-\subsection{Mô hình M4: đường cong spline theo logarit carat}
-\label{sec:m4}
-
-\paragraph{Mô hình và lý do.}
-M4 giữ các biến giả của M3 và thay đường thẳng $w_1\ell$ bằng một đường cong:
-\begin{equation}
-    \log(\text{price}) = w_0 + \sum_{j=1}^{31} \theta_j\, B_j(\ell) + \bigl[\text{các biến giả của M3}\bigr] + \epsilon .
-    \label{eq:m4}
-\end{equation}
-\noindent Các $B_j$ là hàm cơ sở B-spline bậc ba của $\ell$ với 30 nút tại các phân vị của $\ell$ (tính lại trên các dòng huấn luyện của mỗi phần khi kiểm định chéo); ngoài hai nút ngoài cùng, đường cong kéo dài thành đường thẳng. Không có cột hằng số vì đã có $w_0$, nên có 31 cột spline và \mFourK{} tham số, và mô hình vẫn có dạng~\eqref{eq:basis}. % HAND: 31 cột, models/M4_log_carat_spline.ipynb ô 3 (SplineTransformer(n_knots=30, degree=3, knots="quantile", include_bias=False, extrapolation="linear")) và models/results/m4.json
-Lý do là phần dư theo nhóm carat của M3 không nằm quanh 0. Bảng~\ref{tab:design} so các dạng của carat; nhóm chọn bằng quy tắc một sai số chuẩn (quy tắc cố định trước khi chạy, còn ngưỡng cụ thể được chọn sau khi xem kết quả đầu tiên): lấy phương án ít tham số nhất trong các phương án cách phương án tốt nhất không quá một sai số chuẩn (mục 7.10 của~\cite{hastie2009}). Ngưỡng ở đây là sai số chuẩn giữa các phần không ghép cặp của phương án tốt nhất (khoảng 0.0006), một ngưỡng thực dụng. Quy tắc này chọn 30 nút: lên 60 nút RMSE chỉ giảm thêm 0.0003 với 30 tham số nữa, nhỏ hơn ngưỡng đó dù lớn hơn sai số chuẩn ghép cặp (0.0001). % HAND: 0.0003 (0.0001) từ eda/MODEL_DECISION.md dòng 66; 0.0006 = models/results/m4.json cv.RMSE_log.std_error (0.00057)
-Danh sách phương án được mở rộng sau kết quả đầu tiên, nên có nguy cơ khớp quá mức với tiêu chí chọn~\cite{cawley2010}; tập kiểm tra là phép kiểm tra độc lập. % nguồn: eda/MODEL_DECISION.md dòng 11
-
-\paragraph{Đọc M4.}
-Mỗi $B_j$ chỉ khác 0 trên vài khoảng nút liền nhau, nên một $\theta_j$ riêng lẻ không có nghĩa; nhóm kiểm định cả khối và đọc tác động của carat qua đường cong. Kiểm định F so M4 với M3 cho $F = \mFourFNonlin$ với \mFourFNonlinDfNum{} và \mFourFNonlinDfDen{} bậc tự do (p nhỏ hơn $10^{-16}$). Trên hình~\ref{fig:fitted}, đường của M4 và M5 có các bậc nhỏ gần 1.0 và 1.5 carat, nơi các viên cùng hạng dồn lại; sau viên cùng hạng cuối cùng (khoảng 1.8 carat), khoảng cách giữa các đường không được dữ liệu kiểm chứng. % HAND: 1.0 và 1.5 carat đọc từ figures/fig_fitted_curves.png (kiểm bằng mắt); 1.8: common.load_train(), Very Good/G/VS2, carat lớn nhất 1.83
-Biến giả của M4 đọc như M3 (Bảng~\ref{tab:premium}; Ideal so với Fair \mFourPremCutIdeal\%); ở mọi mức, phần trăm của \texttt{cut} lớn hơn M3 một chút, của \texttt{color} và \texttt{clarity} nhỏ hơn một chút, và thứ tự các mức không đổi. % kiểm bằng scratchpad/check_claims.py từ models/results/m3.json và m4.json
-
-\begin{table}[!htbp]
-    \centering
-    \footnotesize
-    \caption{Mức chênh giá (\%) của từng mức hạng so với mức thấp nhất, $100(e^{b}-1)$, của M3, M4 và M5 (\texttt{cut} của M5 tính tại carat trung bình nhân)}
-    \label{tab:premium}
-    \input{generated/grade_premium}
-\end{table}
-
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=0.7\textwidth]{figures/fig_fitted_curves}
-    \caption{Giá dự đoán theo carat của M1 đến M5 với \texttt{cut} Very Good, \texttt{color} G, \texttt{clarity} VS2. Điểm xám: các viên của tập huấn luyện có đúng ba hạng này}
-    \label{fig:fitted}
-\end{figure}
-
-\paragraph{Phần dư và độ đo.}
-Đường cong không làm phần dư đều hơn: tỉ số độ lệch chuẩn giữa các thập phân vị là \mFourSdRatio{}, cao hơn \mThreeSdRatio{} của M3, vì độ lệch chuẩn ở các thập phân vị giữa giảm nhiều hơn ở hai đầu. Đổi lại, RMSE của logarit giá giảm từ \mThreeCvRMSElog{} xuống \mFourCvRMSElog{} (mức giảm ghép cặp 0.0154, sai số chuẩn 0.0002, ở cả 5 phần), mức giảm lớn nhất trong các bước từ M2 đến M5, và MAE giảm từ \mThreeCvMAE{} xuống \mFourCvMAE{} USD (mức giảm ghép cặp \pairFourThreeMAE{} USD, sai số chuẩn \pairFourThreeSEMAE, ở \pairFourThreeBetterMAE{} trên 5 phần). % HAND: 0.0154 (0.0002, 5 of 5) từ eda/MODEL_DECISION.md dòng 66
-
-\subsection{Mô hình M5: tương tác giữa carat và cut}
-\label{sec:m5}
-
-\paragraph{Mô hình và lý do.}
-M5 thêm vào M4 tích của $\ell$ với các biến giả của \texttt{cut}:
-\begin{equation}
-    \log(\text{price}) = \bigl[\text{các số hạng của M4}\bigr] + \sum_{c} \delta_c\, \ell\, D^{\text{cut}}_{c} + \epsilon ,
-    \label{eq:m5}
-\end{equation}
-\noindent nên độ dốc theo $\ell$ của mỗi mức \texttt{cut} khác Fair một lượng $\delta_c$ (4 cột mới, tổng \mFiveK{} tham số). M2 đến M4 giả định phần trăm của mỗi mức hạng như nhau ở mọi cỡ carat. Trong các tương tác được thử trên nền M4 (Bảng~\ref{tab:design}), carat $\times$ \texttt{cut} giảm RMSE nhiều nhất, còn thêm cả hai tương tác kia chỉ giảm tiếp 0.0005 với 13 cột nữa, nhỏ hơn sai số chuẩn giữa các phần (\mFiveCvSeRMSElog). Vì mức giảm của hai tương tác còn lại nhỏ hơn sai số chuẩn giữa các phần, nhóm không thêm chúng, theo quy tắc ưu tiên ít tham số; không có kiểm định riêng cho lựa chọn này. % HAND: 0.0005 = 0.1162 - 0.1157 (eda/MODEL_DECISION.md dòng 20); 13 = 7 cột clarity + 6 cột color; kiểm bằng scratchpad/check_claims.py
-
-\paragraph{Đọc biến giả của \texttt{cut}.}
-Vì $\ell$ đã trừ trung bình, $\alpha_c$ là chênh lệch so với Fair tại carat \mFiveGeoMeanCarat{} (Good \mFivePremCutGood\%, Ideal \mFivePremCutIdeal\%); ở carat khác, phần trăm là $100\bigl(e^{\alpha_c + \delta_c \ell} - 1\bigr)$ (Bảng~\ref{tab:m5cut}). Cả bốn $\delta_c$ đều dương (Good \deltaGood{}, Very Good \deltaVeryGood{}, Premium \deltaPremium{}, Ideal \deltaIdeal{}; sai số chuẩn HC3 khoảng 0.016), nên mọi dòng của bảng tăng theo carat. $\delta_c$ của Premium nhỏ nhất và khoảng tin cậy 95\% của nó (\deltaPremiumLo{} đến \deltaPremiumHi) chỉ vừa tách khỏi 0, nên dòng Premium thay đổi ít nhất. Khoảng tin cậy 95\% của từng ô và của hiệu giữa hai mức (phương pháp delta, ma trận hiệp phương sai HC3) cho thấy chỉ ba phát biểu đứng được: Premium cao hơn Ideal ở 0.3 carat, Ideal cao nhất từ 0.7 carat, Premium thấp hơn Very Good từ 1.5 carat. Không tách được khỏi 0: Good và Very Good so với Fair ở 0.3 carat, Good so với Fair ở 0.5 carat, Premium so với Ideal ở 0.5 carat, và Premium so với Very Good ở 1.0 carat (chênh $\mn{}$0.35 điểm phần trăm, khoảng từ $\mn{}$0.71 đến $+0.01$). % HAND: khoảng tin cậy của các ô và các hiệu, report/extra/results.json, m5_cut_by_carat.premium_vs_fair và pairwise (delta method, HC3)
-Fair chỉ có \fairBelowSmall{} viên dưới 0.4 carat trong tập huấn luyện và tương tác là một độ dốc thẳng theo $\ell$, nên hiệu âm của Good và Very Good so với Fair ở 0.3 carat, vốn có khoảng tin cậy chứa 0, là phép kéo dài của độ dốc, không phải bằng chứng riêng. Thứ tự các mức đổi theo carat, nên thứ tự của M3 chỉ là mức trung bình.
-
-\begin{table}[!htbp]
-    \centering
-    \footnotesize
-    \caption{M5: phần trăm chênh lệch giá dự đoán của mỗi mức \texttt{cut} so với Fair theo carat, giữ \texttt{color} và \texttt{clarity} cố định}
-    \label{tab:m5cut}
-    \input{generated/m5_cut_by_carat}
-\end{table}
-
-\paragraph{Kiểm định, phần dư và độ đo.}
-Kiểm định F cho bốn tích có $F = \mFiveFInter$ với \mFiveFInterDfNum{} và \mFiveDf{} bậc tự do, và kiểm định Wald dùng HC3 cho $\chi^2 = \mFiveWald$ với 4 bậc tự do (cả hai có p nhỏ hơn $10^{-16}$). Ở hai đầu khoảng giá dự đoán trung bình phần dư là $+0.124$ (158 viên có logarit giá dự đoán dưới 6.0) và $-0.140$ (165 viên trên 9.8). Dấu của hai trung bình này phù hợp với việc giá trong dữ liệu bị chặn trong khoảng \priceMin{} đến \priceMax{} USD, điều mà dạng hàm không biết; nhóm không xác nhận được nguyên nhân từ dữ liệu. Cùng kiểu lệch có ở cả M2 đến M5 trên tập huấn luyện: trung bình phần dư ở đầu dưới từ $+\tailLoMeanFive$ đến $+\tailLoMeanThree$, ở đầu trên từ $\tailHiMeanTwo$ đến $\tailHiMeanFour$. % HAND: models/results/m5.json, diagnostics.mean_resid_by_fitted_range ("< 6.0": n 158, mean 0.1238; "> 9.8": n 165, mean -0.1399)
-Trên thang logarit, M5 tốt hơn M4: RMSE của logarit giá giảm từ \mFourCvRMSElog{} xuống \mFiveCvRMSElog{} (mức giảm ghép cặp \mFiveGainRMSElog, sai số chuẩn \mFiveGainSeRMSElog, ở cả \mFiveGainFoldsRMSElog{} phần). Trên thang đô la, M5 có MAPE thấp hơn rõ, còn MAE, RMSE và $R^2$ của hai mô hình không phân biệt được; so sánh đầy đủ ở mục~\ref{sec:eval-metrics}. Đóng góp chính của M5 là cho thấy chênh lệch giữa các mức \texttt{cut} đổi theo carat.
-
-\subsection{Tổng hợp thiết kế}
-\label{sec:design}
-Bảng~\ref{tab:design} nối mỗi quyết định với bằng chứng (\texttt{eda/\allowbreak MODEL\_\allowbreak DECISION.md}); tập kiểm tra không được dùng cho quyết định nào. Các phương án phức tạp hơn bị loại chỉ giảm RMSE không quá khoảng một sai số chuẩn giữa các phần; quy tắc cho số nút được cố định trước khi chạy, còn với các phương án khác nhóm áp cùng ngưỡng sau khi thấy kết quả.
+\paragraph{Kiểm định F lồng nhau.}
+Bốn mô hình trên thang logarit lồng nhau: M2 $\subset$ M3 $\subset$ M4 $\subset$ M5. Kiểm định F của mỗi cặp liền nhau ($H_0$: mô hình nhỏ là đủ; Bảng~\ref{tab:extras-nested-f}, Phụ lục) bác bỏ mô hình nhỏ ở cả ba bước ($F$ từ \nestThreeFourF{} đến \nestTwoThreeF{}, $p < 10^{-16}$), kể cả với kiểm định Wald dùng HC3 ($W/q$ từ \nestWqMin{} đến \nestWqMax{}). Với \nTrain{} dòng, các kiểm định này chỉ cho biết mỗi bước thêm một tác động khác 0; độ lớn của cái lợi được đo bằng kiểm định chéo (mục~\ref{sec:eval-metrics}).

@@ -1,29 +1,15 @@
 \section{Mô tả bài toán và động lực}
 
-\subsection{Bài toán}
-Bài toán thuộc loại hồi quy: dự đoán giá của một viên kim cương, tính bằng USD, từ bốn đặc điểm của viên đó. Hướng tiếp cận chính là hồi quy tuyến tính, đúng với yêu cầu của đề bài.
-
-\subsection{Mục tiêu}
-\begin{itemize}
-    \item Xây dựng năm mô hình hồi quy tuyến tính (M1 đến M5), bằng số thành viên trong nhóm, và giải thích vì sao chọn biến, biến đổi biến và dạng mô hình.
-    \item Đánh giá các mô hình bằng MAE, RMSE, MAPE, $R^2$ và so sánh chúng trên cùng một tập kiểm tra.
-    \item Diễn giải hệ số và các độ đo chỉ dựa trên kết quả mô hình, không dùng kiến thức bên ngoài về kim cương.
-    \item Xây dựng một ứng dụng cho phép nhập đặc điểm của viên kim cương, nhận giá dự đoán và xem các biểu đồ về quan hệ giữa các biến.
-\end{itemize}
-
-\subsection{Động lực}
-Bộ dữ liệu có \nRaw{} dòng. Bốn biến đầu vào của mô hình gồm một biến liên tục (\texttt{carat}) và ba biến thứ hạng (\texttt{cut}, \texttt{color}, \texttt{clarity}). Vì vậy bộ dữ liệu cho phép khảo sát đúng những lựa chọn mà đề bài yêu cầu giải thích: chọn biến, biến đổi biến và mã hoá biến phân loại.
-
-Giá bị lệch phải và độ phân tán của sai số tăng theo giá (mục~\ref{sec:data} và mục~\ref{sec:m1}). Do đó bài toán cho thấy rõ điều gì xảy ra khi các giả định của hồi quy tuyến tính không được thoả, và vì sao một số biến đổi là cần thiết.
-
-Cuối cùng, mô hình hồi quy cho ra một công thức tính giá từ bốn đặc điểm, nên có thể đưa vào một ứng dụng nhỏ mà người dùng nhập giá trị và nhận kết quả ngay. Công thức này cho một mức giá tham chiếu cho một viên cụ thể và cho biết mỗi hạng đi kèm chênh lệch giá bao nhiêu. Giá trong bộ dữ liệu là giá của những năm 2007 đến 2008, không phải giá thị trường hiện nay (mục~\ref{sec:app}), nên giá trị sử dụng chính của kết quả là cách đọc hệ số và độ đo, không phải một bảng giá.
+\subsection{Bài toán và mục tiêu}
+Bài toán thuộc loại hồi quy: dự đoán giá của một viên kim cương, tính bằng USD, từ bốn đặc điểm của viên đó, với hồi quy tuyến tính là hướng tiếp cận chính. Nhóm đặt bốn mục tiêu: xây dựng năm mô hình hồi quy tuyến tính (M1 đến M5, bằng số thành viên) và giải thích vì sao chọn biến, biến đổi biến và dạng mô hình; so sánh chúng bằng MAE, RMSE, MAPE, $R^2$ trên cùng một tập kiểm tra; diễn giải hệ số và độ đo chỉ từ kết quả mô hình, không dùng kiến thức bên ngoài về kim cương; và xây dựng một ứng dụng để nhập đặc điểm của một viên, nhận giá dự đoán và xem quan hệ giữa các biến.
 
 \subsection{Biến đầu vào và biến đầu ra}
 Bảng~\ref{tab:variables} liệt kê các biến của bài toán, vai trò và giá trị của từng biến.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
     \centering
-    \caption{Các biến của bài toán}
+    \small
+    \caption{Các biến của bài toán (các mức của ba hạng theo thứ tự trong tài liệu của dữ liệu)}
     \label{tab:variables}
     \begin{tabularx}{\textwidth}{l l X}
         \toprule
@@ -31,11 +17,16 @@ Bảng~\ref{tab:variables} liệt kê các biến của bài toán, vai trò và
         \midrule
         \texttt{price} & Đầu ra & Giá tính bằng USD, từ \priceMin{} đến \priceMax{}. \\
         \texttt{carat} & Đầu vào & Khối lượng, từ \carMin{} đến \carMax{}. \\
-        \texttt{cut} & Đầu vào & Chất lượng cắt, năm mức: Fair, Good, Very Good, \mbox{Premium}, Ideal, theo thứ tự tài liệu của dữ liệu. \\
-        \texttt{color} & Đầu vào & Màu, bảy mức từ J (mức đầu) đến D (mức cuối) theo thứ tự tài liệu của dữ liệu. \\
-        \texttt{clarity} & Đầu vào & Độ trong, tám mức từ I1 (mức đầu) đến IF (mức cuối) theo thứ tự tài liệu của dữ liệu. \\
-        \texttt{x}, \texttt{y}, \texttt{z} & Không dùng & Kích thước theo mm. Tương quan rất cao với \texttt{carat} (mục~\ref{sec:data}). \\
-        \texttt{depth}, \texttt{table} & Không dùng & Tỉ lệ kích thước. Giảm sai số không đáng kể khi kiểm định chéo (RMSE của $\log$ giá 0.1160 so với 0.1162; notebook \texttt{eda/02\_Model\_selection.ipynb}). \\ % HAND: eda/MODEL_DECISION.md dòng 18
+        \texttt{cut} & Đầu vào & Chất lượng cắt, năm mức: Fair, Good, Very Good, \mbox{Premium}, Ideal. \\
+        \texttt{color} & Đầu vào & Màu, bảy mức từ J (mức đầu) đến D (mức cuối). \\
+        \texttt{clarity} & Đầu vào & Độ trong, tám mức từ I1 (mức đầu) đến IF (mức cuối). \\
+        \texttt{x}, \texttt{y}, \texttt{z} & Không dùng & Kích thước theo mm, tương quan rất cao với \texttt{carat} (mục~\ref{sec:data}). \\
+        \texttt{depth}, \texttt{table} & Không dùng & Tỉ lệ kích thước; giảm RMSE của $\log$ giá không đáng kể (0.1160 so với 0.1162) và không được chọn khi chọn biến (mục~\ref{sec:design}). \\ % HAND: eda/MODEL_DECISION.md dòng 18
         \bottomrule
     \end{tabularx}
 \end{table}
+
+\subsection{Động lực}
+Bốn biến đầu vào gồm một biến liên tục (\texttt{carat}) và ba biến thứ hạng (\texttt{cut}, \texttt{color}, \texttt{clarity}), nên bài toán đòi đúng những lựa chọn mà đề bài yêu cầu giải thích: chọn biến, biến đổi biến và mã hoá biến phân loại. Giá lệch phải và độ phân tán của sai số tăng theo giá (mục~\ref{sec:data} và~\ref{sec:m1}), nên bài toán cũng cho thấy điều gì xảy ra khi các giả định của hồi quy tuyến tính không thoả.
+
+Kết quả có hai cách dùng cụ thể trong phạm vi của dữ liệu. Thứ nhất là một giá tham chiếu: người mua hoặc người bán đang có báo giá cho một viên có thể so báo giá đó với giá dự đoán và khoảng dự đoán 95\% của những viên có cùng carat và cùng ba hạng. Thứ hai là chênh lệch giá đi kèm một bậc hạng khi giữ carat cố định, ví dụ giữa hai mức \texttt{color} liền nhau ở cùng 1 carat, đọc trực tiếp từ hệ số của mô hình. Ứng dụng ở mục~\ref{sec:app} làm cả hai việc này. Cả hai cách dùng chỉ có nghĩa trong khoảng carat và khoảng giá của dữ liệu, và giá trong dữ liệu là giá của những năm 2007 đến 2008 (mục~\ref{sec:data}), không phải giá thị trường hiện nay.

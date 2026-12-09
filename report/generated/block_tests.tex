@@ -1,0 +1,18 @@
+\begin{tabularx}{\textwidth}{X r r r r}
+\toprule
+\textbf{Mô hình: khối hệ số} & \textbf{$F$ hoặc $W$} & \textbf{$df_1$} & \textbf{$df_2$} & \textbf{p-value} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Kiểm định F}} \\
+M4: Khối spline của $\log(\texttt{carat})$ & 91\,258.4 & 31 & 42\,968 & $<10^{-16}$ \\
+M5: Khối carat (spline và các tích $\ell\times\texttt{cut}$) & 84\,264.6 & 35 & 42\,964 & $<10^{-16}$ \\
+M5: Khối \texttt{cut} (biến giả và các tích $\ell\times\texttt{cut}$) & 786.2 & 8 & 42\,964 & $<10^{-16}$ \\
+M5: Khối \texttt{color} & 8\,437.2 & 6 & 42\,964 & $<10^{-16}$ \\
+M5: Khối \texttt{clarity} & 14\,883.7 & 7 & 42\,964 & $<10^{-16}$ \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Kiểm định Wald dùng HC3, so với $\chi^2$ với $df_1$ bậc tự do}} \\
+M5: Khối spline & 30\,701.8 & 31 & -- & $<10^{-16}$ \\
+M5: Khối \texttt{cut} (biến giả) & 3\,419.0 & 4 & -- & $<10^{-16}$ \\
+M5: Khối \texttt{color} & 42\,379.2 & 6 & -- & $<10^{-16}$ \\
+M5: Khối \texttt{clarity} & 73\,270.9 & 7 & -- & $<10^{-16}$ \\
+\bottomrule
+\end{tabularx}

@@ -2,68 +2,51 @@
 \label{sec:data}
 
 \subsection{Nguồn dữ liệu}
-Nhóm dùng bộ dữ liệu \texttt{diamonds}. Tài liệu của gói ggplot2 mô tả đây là bảng dữ liệu gồm \nRaw{} dòng và 10 biến về giá và các đặc điểm của gần 54\,000 viên kim cương~\cite{ggplot2diamonds}. Nhóm lấy bản trên OpenML (mã 42225, tên \texttt{diamonds}, phiên bản 1, đăng ngày 24/12/2019, giấy phép ghi là \emph{public domain})~\cite{openml42225}. Dữ liệu được lưu tại \texttt{data/raw/diamonds\_\allowbreak openml\_\allowbreak 42225.csv} và không bị sửa.
-
-Tài liệu của ggplot2 và trang OpenML không nêu dữ liệu gốc được thu thập từ đâu. Hai nguồn khác có nêu. Trong thư gửi danh sách R-help ngày 25/4/2023, Hadley Wickham, tác giả gói ggplot2, viết rằng ông tạo dữ liệu vào tháng 2/2007 bằng cách dùng một script ruby thu thập từ trang diamondse.info~\cite{wickham2023rhelp}. Bản ghi Zenodo của bộ dữ liệu ghi dữ liệu được thu thập năm 2008~\cite{zenodo3522106}. Hai nguồn này không khớp về năm, nên nhóm ghi thời điểm thu thập là 2007 đến 2008. Giấy phép cũng được ghi khác nhau: \emph{public domain} ở OpenML và CC BY 4.0 ở Zenodo. Nhóm ghi nhận nguồn gốc của các con số là một giới hạn, vì nó không được kiểm chứng độc lập.
+Nhóm dùng bộ dữ liệu \texttt{diamonds}: theo tài liệu của gói ggplot2, đây là bảng gồm \nRaw{} dòng và 10 biến về giá và các đặc điểm của gần 54\,000 viên kim cương~\cite{ggplot2diamonds}. Nhóm lấy bản trên OpenML (mã 42225, phiên bản 1, giấy phép ghi là \emph{public domain})~\cite{openml42225}, lưu tại \texttt{data/raw/diamonds\_\allowbreak openml\_\allowbreak 42225.csv} và không sửa tệp này. Theo thư của Hadley Wickham, tác giả gói ggplot2, gửi danh sách R-help ngày 25/4/2023, dữ liệu được thu thập vào tháng 2/2007 từ trang diamondse.info~\cite{wickham2023rhelp}; bản ghi Zenodo ghi năm 2008 và giấy phép CC BY 4.0~\cite{zenodo3522106}. Nhóm ghi thời điểm thu thập là 2007 đến 2008; nguồn gốc của các con số không được kiểm chứng độc lập.
 
 \subsection{Tiền xử lý}
-Nhóm làm sạch dữ liệu trước, rồi mới chia tập huấn luyện và tập kiểm tra. Thứ tự này bảo đảm một dòng trùng lặp không nằm ở cả hai tập.
-
-\begin{table}[htbp]
-    \centering
-    \caption{Các bước làm sạch và chia dữ liệu}
-    \label{tab:cleaning}
-    \input{generated/clean_steps}
-\end{table}
-
+Nhóm làm sạch dữ liệu trước rồi mới chia tập huấn luyện và tập kiểm tra, để một dòng trùng lặp không nằm ở cả hai tập. Từ \nRaw{} dòng, nhóm loại \nDup{} dòng trùng lặp, \nZero{} dòng có kích thước bằng 0 và \nBig{} dòng có $y$ hoặc $z$ lớn hơn 20 mm (tổng \nRemoved{} dòng, vì có dòng thuộc hai nhóm), còn \nClean{} dòng, chia thành \nTrain{} dòng huấn luyện và \nTest{} dòng kiểm tra.
 \begin{itemize}
-    \item \textbf{Dòng trùng lặp:} giữ một bản, loại các bản còn lại.
-    \item \textbf{Kích thước bằng 0:} một viên kim cương không thể có chiều dài, rộng hoặc sâu bằng 0, nên các dòng này bị loại.
-    \item \textbf{Giá trị quá lớn:} các dòng có $y$ hoặc $z$ lớn hơn 20 mm bị loại, vì khác xa phần còn lại của dữ liệu.
-    \item \textbf{Chia dữ liệu:} 80\% huấn luyện và 20\% kiểm tra, bằng một hoán vị ngẫu nhiên với hạt giống cố định (20261127). Mọi thành viên dùng đúng cách chia này.
-    \item \textbf{Quy tắc dùng tập kiểm tra:} chấm điểm một lần cho mỗi mô hình, sau khi mọi mô hình đã cố định; vài đại lượng bổ sung tính sau đó (mục~\ref{sec:eval-method}) không đổi lựa chọn nào. Mọi lựa chọn mô hình dùng kiểm định chéo 5 phần trên tập huấn luyện.
+    \item \textbf{Dòng trùng lặp} được giữ một bản; \textbf{dòng có kích thước bằng 0} bị loại vì một viên kim cương không thể có chiều dài, rộng hoặc sâu bằng 0.
+    \item \textbf{$y$ hoặc $z$ lớn hơn 20 mm:} một viên \bigCaratLarge{} carat có $y = \bigSizeLarge$ mm và hai viên \bigCaratSmall{} carat có $y$ hoặc $z$ bằng \bigSizeSmall{} mm, trong khi \bigSameNLarge{} viên \bigCaratLarge{} carat và \bigSameNSmall{} viên \bigCaratSmall{} carat còn lại có mọi kích thước không quá \bigSameMaxLarge{} mm và \bigSameMaxSmall{} mm. Các số đo này gấp \bigRatioSmall{} đến \bigRatioLarge{} lần kích thước lớn nhất của những viên cùng khối lượng, không khớp với carat của chính dòng đó, nên nhiều khả năng là lỗi nhập liệu (suy luận, không kiểm chứng được). Ba dòng bị loại vì mâu thuẫn giữa các cột của cùng một dòng, không theo một ngưỡng ngoại lai máy móc; những viên có giá hoặc carat rất lớn vẫn được giữ.
+    \item \textbf{Chia dữ liệu:} 80\% huấn luyện và 20\% kiểm tra bằng một hoán vị ngẫu nhiên với hạt giống cố định (20261127), dùng chung cho mọi thành viên; tập kiểm tra được chấm một lần cho mỗi mô hình sau khi mọi mô hình đã cố định, còn mọi lựa chọn dùng kiểm định chéo (cross-validation) 5 phần trên tập huấn luyện.
 \end{itemize}
-Trong toàn bộ dữ liệu đã làm sạch có \nInconsistent{} dòng có số đo mâu thuẫn nhau, ví dụ cột \texttt{depth} khác nhiều so với giá trị tính từ $x$, $y$, $z$ hoặc \texttt{carat} khác nhiều so với thể tích. Nhóm giữ các dòng này và ghi nhận là một giới hạn.
+Nhóm giữ \nInconsistent{} dòng có số đo mâu thuẫn nhẹ hơn: \texttt{depth} lệch quá 2 điểm phần trăm so với giá trị tính từ $x$, $y$, $z$, hoặc carat lệch quá 15\% so với giá trị suy từ thể tích $x\cdot y\cdot z$; dòng lệch nhiều nhất có carat gấp khoảng \inconsVolMax{} lần giá trị suy từ thể tích, còn ở ba dòng bị loại một kích thước gấp \bigRatioSmall{} đến \bigRatioLarge{} lần kích thước lớn nhất của các viên cùng khối lượng. Bỏ các dòng này khỏi tập huấn luyện không đổi thứ tự của các mô hình (\texttt{eda/\allowbreak MODEL\_\allowbreak DECISION.md}); nhóm ghi nhận đây là một giới hạn. % HAND: ngưỡng 2 và 15%: eda/EDA_findings.md dòng 2 và eda/01_EDA_diamonds.ipynb ô 10 (volume_gap lớn nhất 1.32, e^1.32 = 3.7); kiểm tra độ nhạy: eda/MODEL_DECISION.md mục Sensitivity
 
 \subsection{Khảo sát dữ liệu}
 Các số liệu dưới đây tính trên tập huấn luyện (\nTrain{} dòng).
 
 \paragraph{Phân phối của giá và carat.}
-Giá lệch phải mạnh (hệ số bất đối xứng \skewPrice), và sau khi lấy logarit thì hệ số này gần 0 (\skewLogPrice), dù biểu đồ của logarit giá có nhiều đỉnh và một chỗ trũng gần giá trị 7.3. \texttt{carat} cũng lệch phải (\skewCarat) và hệ số bất đối xứng của logarit carat là \skewLogCarat. Biểu đồ của \texttt{carat} có các đỉnh nhọn ở một số giá trị tròn. Phân tích Box-Cox, ước lượng trên hồi quy của giá theo đa thức bậc ba của $\log(\texttt{carat})$ và biến giả của ba hạng, cho luỹ thừa tốt nhất của giá là $\lambda = \boxcoxLambda$, gần như chính logarit.
+Giá lệch phải mạnh (hệ số bất đối xứng \skewPrice; trung bình \meanPriceTrain{} USD so với trung vị \medianPrice{} USD); sau khi lấy logarit hệ số này còn \skewLogPrice, dù biểu đồ của logarit giá có nhiều đỉnh và một chỗ trũng gần 7.3 (Hình~\ref{fig:distributions}). \texttt{carat} cũng lệch phải (\skewCarat; logarit carat: \skewLogCarat) và có các đỉnh nhọn ở một số giá trị tròn. Để chọn phép biến đổi của giá, nhóm dùng hàm hợp lý hồ sơ Box--Cox~\cite{boxcox1964} trên hồi quy của giá theo đa thức bậc ba của $\log(\texttt{carat})$ và biến giả của ba hạng. Trên lưới bước 0.01 từ $-0.30$ đến $0.30$, luỹ thừa làm cực đại hàm hợp lý là $\lambda = \boxcoxLambda$; với \nTrain{} dòng, log hàm hợp lý tại $\lambda = 0$ (logarit) thấp hơn giá trị lớn nhất trên lưới \boxcoxGapZero{} đơn vị, vượt xa ngưỡng \boxcoxCut{} của vùng tin cậy 95\%, nên về hình thức $\lambda = 0$ bị bác bỏ. Tuy vậy hai phép biến đổi gần như trùng nhau (hệ số tương quan \boxcoxCorrLog), nên nhóm dùng logarit vì hệ số của nó đọc được như phần trăm thay đổi của giá.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/fig_distributions}
+    \includegraphics[width=\textwidth]{figures/fig_distributions}
     \caption{Phân phối của giá, logarit của giá và carat trên tập huấn luyện}
     \label{fig:distributions}
 \end{figure}
 
-\paragraph{Quan hệ giữa giá và carat.}
-Trên thang gốc, quan hệ giữa giá và carat cong và độ phân tán của giá tăng theo carat. Trên thang logarit, đám điểm gần một đường thẳng hơn nhiều (hình~\ref{fig:price_carat}).
+\paragraph{Quan hệ giữa giá và carat; cộng tuyến.}
+Trên thang gốc, quan hệ giữa giá và carat cong và độ phân tán của giá tăng theo carat; trên thang logarit, đám điểm gần một đường thẳng hơn nhiều (Hình~\ref{fig:price_carat}). Hệ số tương quan giữa \texttt{carat} và $x$ là \corrCaratX{}; VIF của $x$, $y$, $z$ là \vifX{}, \vifY{} và \vifZ{}, so với \vifCarat{} của \texttt{carat}, \vifDepth{} của \texttt{depth} và \vifTable{} của \texttt{table}. Theo bảng ngưỡng của giáo trình (mục 8.3.3 của~\cite{bui2023phantichdulieu}), VIF từ 10 trở lên cho thấy chắc chắn có đa cộng tuyến; vì $x$, $y$, $z$ chứa gần cùng thông tin với \texttt{carat}, nhóm không đưa chúng vào các mô hình chính.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.78\textwidth]{figures/fig_price_vs_carat}
-    \caption{Giá theo carat, thang gốc (trái) và thang logarit (phải)}
-    \label{fig:price_carat}
+    \begin{minipage}[t]{0.51\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/fig_price_vs_carat}
+        \caption{Giá theo carat, thang gốc (trái) và thang logarit (phải)}
+        \label{fig:price_carat}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.44\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/fig_cut_confounding}
+        \caption{Giá trung bình (trái) và carat trung bình (phải) theo \texttt{cut}}
+        \label{fig:cut}
+    \end{minipage}
 \end{figure}
-
-\paragraph{Cộng tuyến giữa $x$, $y$, $z$ và carat.}
-Hệ số tương quan giữa \texttt{carat} và $x$ là \corrCaratX{}. Hệ số phóng đại phương sai (VIF) của $x$, $y$, $z$ là \vifX{}, \vifY{} và \vifZ{}, so với \vifCarat{} của \texttt{carat}, \vifDepth{} của \texttt{depth} và \vifTable{} của \texttt{table}. Theo bảng ngưỡng trong giáo trình~\cite{bui2023phantichdulieu}, VIF từ 10 trở lên cho thấy chắc chắn có đa cộng tuyến. Vì $x$, $y$, $z$ chứa gần cùng thông tin với \texttt{carat}, nhóm không đưa chúng vào các mô hình chính.
 
 \paragraph{Các hạng có liên quan với carat (nghịch lý Simpson).}
-Mức \texttt{Ideal} của \texttt{cut} có giá trung bình thấp nhất (\meanPriceIdeal{} USD) và cũng có carat trung bình nhỏ nhất (\meanCaratIdeal{}), trong khi \texttt{Fair} có giá trung bình \meanPriceFair{} USD với carat trung bình \meanCaratFair{} (hình~\ref{fig:cut}). Hệ số tương quan hạng Spearman giữa giá và mã của \texttt{cut}, \texttt{color}, \texttt{clarity} đều âm (\spearCut{}, \spearColor{}, \spearClarity{}). Nhìn riêng từng biến thì hạng cao đi với giá thấp, và các viên hạng cao cũng nhỏ hơn. Chỉ khi đặt cùng \texttt{carat} trong một mô hình đa biến thì mới tách được chênh lệch đi kèm riêng của từng hạng. Vì vậy nhóm chỉ diễn giải hệ số từ mô hình có đủ các biến.
+Mức \texttt{Ideal} của \texttt{cut} có giá trung bình thấp nhất (\meanPriceIdeal{} USD) và carat trung bình nhỏ nhất (\meanCaratIdeal{}), trong khi \texttt{Fair} có giá trung bình \meanPriceFair{} USD với carat trung bình \meanCaratFair{} (Hình~\ref{fig:cut}). Hệ số tương quan hạng Spearman giữa giá và mã của \texttt{cut}, \texttt{color}, \texttt{clarity} đều âm (\spearCut{}, \spearColor{}, \spearClarity{}): nhìn riêng thì hạng cao đi với giá thấp, vì các viên hạng cao cũng nhỏ hơn. Chỉ khi đặt cùng \texttt{carat} trong một mô hình đa biến mới tách được chênh lệch đi kèm riêng của từng hạng (mục 8.8 của~\cite{bui2023phantichdulieu}), nên nhóm chỉ diễn giải hệ số từ mô hình có đủ các biến.
 
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.75\textwidth]{figures/fig_cut_confounding}
-    \caption{Giá trung bình (trái) và carat trung bình (phải) theo \texttt{cut}}
-    \label{fig:cut}
-\end{figure}
-
-\subsection{Hạn chế của dữ liệu}
-\begin{itemize}
-    \item Tệp không có cột định danh, thời gian hay nhóm, nên giả định các dòng độc lập nhau không kiểm tra được.
-    \item Giá nằm trong khoảng \priceMin{} đến \priceMax{} USD. Mô hình không nên dùng để ngoại suy ngoài khoảng này.
-    \item Thứ tự các mức của \texttt{cut} là thứ tự mà tài liệu của bộ dữ liệu liệt kê. Nhóm không có nguồn nào cho biết đó là thang chấm điểm chính thức.
-\end{itemize}
+\paragraph{Hạn chế của dữ liệu.}
+Tệp không có cột định danh, thời gian hay nhóm, nên tính độc lập giữa các dòng không kiểm tra trực tiếp được (mục~\ref{sec:eval-assume} chỉ kiểm tra một dạng phụ thuộc). Giá nằm trong khoảng \priceMin{} đến \priceMax{} USD, nên mô hình không nên dùng để ngoại suy ngoài khoảng này. Thứ tự các mức của \texttt{cut} là thứ tự mà tài liệu của dữ liệu liệt kê, không rõ có phải thang chấm điểm chính thức hay không.

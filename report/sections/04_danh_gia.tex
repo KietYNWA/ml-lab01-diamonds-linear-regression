@@ -3,10 +3,10 @@
 
 \subsection{Cách đánh giá}
 \label{sec:eval-method}
-Cả năm mô hình dùng cùng một cách chia dữ liệu (mục~\ref{sec:data}) và cùng năm phần của kiểm định chéo trên tập huấn luyện, nên hai mô hình được so trên đúng cùng các dòng. % HAND: số phần, common.folds() và README.md quy tắc 3
-Tập kiểm tra (\nTest{} dòng) được chấm một lần cho mỗi mô hình, sau khi mọi mô hình đã cố định, và không dùng để chọn gì. Sau đó nhóm tính thêm vài đại lượng mô tả trên chính tập này (khoảng bootstrap của hiệu giữa M5 và M4, độ phủ khoảng dự đoán của M2 đến M5, số viên có giá dự đoán ngoài khoảng giá của dữ liệu); chúng không đổi lựa chọn nào và chỉ làm các kết luận thận trọng hơn. Với M2 đến M5, giá dự đoán là $\exp$ của dự đoán trên thang $\log$ nhân với hệ số Duan~\eqref{eq:duan}~\cite{duan1983}, và hệ số này được ước lượng lại trong mỗi phần huấn luyện. Cài đặt: Python 3.11 trở lên (số liệu chạy trên 3.12.14) với numpy, pandas, scipy và scikit-learn (phiên bản cố định trong \texttt{requirements.txt}); cả năm mô hình là bình phương tối thiểu thông thường, không có hệ số phạt (Ridge chỉ được thử ở Bảng~\ref{tab:design}); HC3, Breusch-Pagan (dạng $n R^2$ của hồi quy bình phương phần dư trên mọi cột thiết kế) do mã của nhóm tính, Jarque-Bera dùng \texttt{scipy}. Spline là \texttt{SplineTransformer} bậc ba, 30 nút ở các phân vị của $\ell$ và không có cột hằng số, nên 31 cột. Năm phần được chia ngẫu nhiên có xáo trộn một lần (hạt giống 0) và dùng chung cho mọi mô hình; phép chia huấn luyện và kiểm tra dùng hạt giống 20261127. % HAND: requirements.txt, common.py (FOLD_SEED, SPLIT_SEED, KFold shuffle), models/M4_log_carat_spline.ipynb ô 3 và M5 ô 5, notebook M4 ô 10 và M5 ô 15
+Cả năm mô hình dùng cùng cách chia dữ liệu và cùng năm phần của kiểm định chéo trên tập huấn luyện (chia ngẫu nhiên có xáo trộn một lần, hạt giống 0), nên hai mô hình được so trên đúng cùng các dòng. % HAND: số phần và hạt giống, common.folds() (FOLD_SEED) và README.md quy tắc 3
+Tập kiểm tra (\nTest{} dòng) được chấm một lần cho mỗi mô hình sau khi mọi mô hình đã cố định; các đại lượng tính sau đó trên tập này (khoảng bootstrap~\cite{efron1993}, độ phủ của khoảng dự đoán) không đổi lựa chọn nào. Với M2 đến M5, giá dự đoán là $\exp$ của dự đoán trên thang $\log$ nhân với hệ số Duan~\eqref{eq:duan} ước lượng lại trong mỗi phần. HC3 và Breusch--Pagan (dạng $n R^2$ của hồi quy bình phương phần dư trên mọi cột thiết kế) do mã của nhóm tính, Jarque--Bera dùng \texttt{scipy}. Môi trường: Python 3.12.4 với các gói được ghim trong \texttt{requirements.txt}; \texttt{tools/run\_all.py} chạy lại mọi notebook từ đầu và so từng số đã lưu, còn các kiểm định và chẩn đoán bổ sung do notebook \texttt{models/\allowbreak evaluation\_extras.ipynb} tính (\texttt{models/\allowbreak results/\allowbreak extras.json}).
 
-Các độ đo chính tính trên giá bằng USD để cả năm mô hình cùng một thang. Với giá thực $y_i$ và giá dự đoán $\hat y_i$ (đã đổi về USD): $\mathrm{MAE} = \frac1n\sum|y_i-\hat y_i|$, $\mathrm{RMSE} = \sqrt{\frac1n\sum(y_i-\hat y_i)^2}$, $\mathrm{MAPE} = \frac{100}{n}\sum|y_i-\hat y_i|/y_i$ (phần trăm) và $R^2 = 1-\sum(y_i-\hat y_i)^2/\sum(y_i-\bar y)^2$. Sai số chuẩn giữa các phần là độ lệch chuẩn của năm giá trị chia cho $\sqrt5$; nó bỏ qua tương quan giữa các phần nên có thể thấp hơn độ bất định thật. Giá trải từ \priceMin{} đến \priceMax{} USD và sai số của M1 tăng theo giá (mục~\ref{sec:m1}), nên MAE và nhất là RMSE chịu ảnh hưởng lớn từ các viên giá cao. MAPE cho mỗi viên cùng một trọng số so với giá của chính nó. Với M2 đến M5, nhóm tính thêm RMSE và $R^2$ của $\log(\text{price})$, tức là sai số tương đối trên thang mà các mô hình này được ước lượng. M1 không có hai độ đo này vì \mOneNegShare{}\% giá dự đoán của nó trên tập huấn luyện là số âm, nên chúng chỉ dùng để so M2 đến M5 với nhau.
+Các độ đo chính tính trên giá bằng USD để cả năm mô hình cùng một thang: $\mathrm{MAE} = \frac1n\sum|y_i-\hat y_i|$, $\mathrm{RMSE} = \sqrt{\frac1n\sum(y_i-\hat y_i)^2}$, $\mathrm{MAPE} = \frac{100}{n}\sum|y_i-\hat y_i|/y_i$ và $R^2 = 1-\sum(y_i-\hat y_i)^2/\sum(y_i-\bar y)^2$, với $y_i$ là giá thực và $\hat y_i$ là giá dự đoán. Sai số chuẩn giữa các phần là độ lệch chuẩn của năm giá trị chia cho $\sqrt5$ (bỏ qua tương quan giữa các phần nên có thể thấp hơn độ bất định thật). MAE và nhất là RMSE nhấn mạnh các viên giá cao, còn MAPE đo sai số so với giá của chính viên đó. Với M2 đến M5, nhóm tính thêm RMSE và $R^2$ của $\log(\text{price})$ (sai số tương đối); M1 không có hai độ đo này vì một phần giá dự đoán của nó là số âm (mục~\ref{sec:m1}). Một mô hình ``tốt hơn'' mô hình khác chỉ theo một độ đo được nêu tên: độ đo đó thấp hơn ($R^2$ thì cao hơn) trên cùng các dòng.
 
 \subsection{Độ đo và thứ tự của năm mô hình}
 \label{sec:eval-metrics}
@@ -15,127 +15,61 @@ Các độ đo chính tính trên giá bằng USD để cả năm mô hình cùn
     \centering
     \scriptsize
     \setlength{\tabcolsep}{3pt}
-    \caption{Độ đo của năm mô hình. Trên: tập kiểm tra (chấm một lần). Dưới: kiểm định chéo 5 phần trên tập huấn luyện, trung bình $\pm$ sai số chuẩn giữa các phần} % HAND: 5 phần, common.folds()
+    \caption{Độ đo của năm mô hình trên tập kiểm tra (chấm một lần) và trong kiểm định chéo 5 phần trên tập huấn luyện (trung bình $\pm$ sai số chuẩn giữa các phần)} % HAND: 5 phần, common.folds()
     \label{tab:eval-metrics}
-    \input{generated/compare_test}
-
-    \medskip
-    \input{generated/compare_cv}
+    \input{generated/compare_metrics}
 \end{table}
 
-Theo MAE, MAPE và RMSE của $\log$ giá, thứ tự từ tốt đến kém là M5, M4, M3, M2, M1, trên cả tập kiểm tra và kiểm định chéo (Bảng~\ref{tab:eval-metrics} và Hình~\ref{fig:eval-compare}); giữa M4 và M5, chỉ MAPE và RMSE của $\log$ giá phân biệt được hai mô hình (xem đoạn M4 và M5). Theo MAE trong kiểm định chéo, mỗi mô hình nhỏ hơn mô hình đứng trước. Bước từ M1 sang M2 lớn nhất, với MAE giảm trung bình \mTwoGainMAE{} USD trên cùng năm phần. Mỗi mô hình từ M2 đến M4 tốt hơn mô hình đứng trước ở cả năm phần theo MAE, RMSE và MAPE (mức giảm MAE ghép cặp \mTwoGainMAE{}, \mThreeGainMAE{} và \pairFourThreeMAE{} USD; sai số chuẩn ghép cặp là sai số chuẩn của hiệu giữa hai mô hình tính trên cùng từng phần). % HAND: 5/5 phần theo mọi độ đo, models/results/m2.json cv_paired_gain_over_m1, m3.json cv_paired_gain_over_m2, report/extra/results.json paired_differences M4-M3
-
-Cả năm mô hình có MAE và RMSE trên tập kiểm tra cao hơn trong kiểm định chéo, còn $R^2$ khi cao hơn khi thấp hơn; giá trung bình của tập kiểm tra cao hơn \meanPriceDiff{} USD (mục~\ref{sec:m1}). Chênh lệch giữa hai tập của mỗi mô hình nhỏ hơn khoảng cách giữa các mô hình liền nhau từ M1 đến M4, và thứ tự trên tập kiểm tra giống hệt trong kiểm định chéo. Không mô hình nào có dấu hiệu quá khớp, kể cả M4 và M5 với \mFourK{} và \mFiveK{} hệ số.
-
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/fig_compare_models}
-    \caption{MAE trên tập kiểm tra của năm mô hình (trái) và RMSE của logarit giá trên tập kiểm tra của M2 đến M5 (phải)}
-    \label{fig:eval-compare}
-\end{figure}
+Theo MAE, MAPE và RMSE của $\log$ giá, thứ tự từ sai số thấp đến cao là M5, M4, M3, M2, M1 (M1 không có RMSE của $\log$ giá) trên cả tập kiểm tra và kiểm định chéo (Bảng~\ref{tab:eval-metrics}). Mỗi mô hình từ M2 đến M4 có MAE, RMSE và MAPE thấp hơn mô hình đứng trước ở cả năm phần, với mức giảm MAE ghép cặp \mTwoGainMAE{}, \mThreeGainMAE{} và \pairFourThreeMAE{} USD (sai số chuẩn ghép cặp, tức sai số chuẩn của hiệu giữa hai mô hình trên cùng từng phần: \mTwoGainSeMAE{}, \mThreeGainSeMAE{} và \pairFourThreeSEMAE{} USD); trên thang $\log$, bước từ M3 sang M4 giảm RMSE nhiều nhất (\pairFourThreeRMSElog, so với \mThreeGainRMSElog{} từ M2 sang M3 và \mFiveGainRMSElog{} từ M4 sang M5). % HAND: 5/5 phần theo mọi độ đo, models/results/m2.json cv_paired_gain_over_m1, m3.json cv_paired_gain_over_m2, report/extra/results.json paired_differences M4-M3
+MAE và RMSE trên tập kiểm tra cao hơn trong kiểm định chéo ở cả năm mô hình: giá trung bình của tập kiểm tra cao hơn tập huấn luyện \meanPriceDiff{} USD (sai số chuẩn \meanPriceDiffSe{} USD, $z = \meanPriceDiffZ$), một chênh lệch mà cách chia ngẫu nhiên có thể tạo ra. Chênh lệch giữa hai tập nhỏ hơn khoảng cách giữa các mô hình liền nhau từ M1 đến M4, thứ tự trên tập kiểm tra giống hệt trong kiểm định chéo, và không mô hình nào có dấu hiệu quá khớp, kể cả M4 và M5 với \mFourK{} và \mFiveK{} hệ số.
 
 \paragraph{M4 và M5.}
-Đây là chỗ duy nhất các độ đo không cùng một kết luận. Nhóm so hai mô hình bằng hiệu ghép cặp theo năm phần của kiểm định chéo và bằng khoảng bootstrap 95\% trên tập kiểm tra (\bootB{} lần lấy mẫu lại các dòng, tính sau khi đã chọn mô hình; Bảng~\ref{tab:m5m4}).
-
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{Hiệu M5 trừ M4 (âm: M5 thấp hơn M4). Kiểm định chéo: trung bình $\pm$ sai số chuẩn ghép cặp và số phần M5 tốt hơn. Tập kiểm tra: ước lượng điểm và khoảng bootstrap 95\%} % HAND: report/extra/results.json, paired_differences M5-M4 và bootstrap_test
-    \label{tab:m5m4}
-    \begin{tabularx}{\textwidth}{X r r}
-        \toprule
-        \textbf{Độ đo} & \textbf{Kiểm định chéo} & \textbf{Tập kiểm tra} \\
-        \midrule
-        MAPE (điểm phần trăm) & $\pairDMAPE \pm \pairSEMAPE$ (\pairBetterMAPE{}/5) & $\bootMAPE$ [$\bootMAPELo$; $\bootMAPEHi$] \\
-        RMSE của $\log$ giá & $\pairDRMSElog \pm \pairSERMSElog$ (\pairBetterRMSElog{}/5) & -- \\
-        MAE (USD) & $\pairDMAE \pm \pairSEMAE$ (\pairBetterMAE{}/5) & $\bootMAE$ [$\bootMAELo$; $+\bootMAEHi$] \\
-        RMSE (USD) & $+\pairDRMSE \pm \pairSERMSE$ (\pairBetterRMSE{}/5) & $+\bootRMSE$ [$\bootRMSELo$; $+\bootRMSEHi$] \\
-        \bottomrule
-    \end{tabularx}
-\end{table}
-
-\noindent Chỉ MAPE và RMSE của $\log$ giá tách M5 khỏi M4: MAPE thấp hơn ở cả năm phần và khoảng trên tập kiểm tra không chứa 0, RMSE của $\log$ giá thấp hơn ở cả năm phần. Hiệu MAE là $\pairDMAE$ USD (sai số chuẩn ghép cặp \pairSEMAE{}), nghiêng về M5 ở \pairBetterMAE{} trên 5 phần (cỡ hai sai số chuẩn ghép cặp, chưa đủ chắc với chỉ 5 phần), nhưng khoảng trên tập kiểm tra chứa 0. RMSE bằng USD nghiêng nhẹ về M4 (M5 chỉ tốt hơn ở \pairBetterRMSE{} phần) và khoảng cũng chứa 0. Vậy trên thang USD, dữ liệu hiện có chưa đủ để tách M4 khỏi M5; M5 giảm sai số tương đối và sai số trên thang $\log$. RMSE bằng USD nhấn mạnh các viên đắt nhất, nên cái lợi tương đối của M5 không hiện ra ở đó. % Kiểm bằng scratchpad/sse_check.py trên tập kiểm tra: nhóm giá thực cao nhất chiếm phần lớn SSE của M4, và phần SSE M5 vượt M4 đến từ nhóm này
+Đây là chỗ duy nhất các độ đo không cùng một kết luận. Nhóm so hai mô hình bằng hiệu ghép cặp trong năm phần và bằng khoảng bootstrap 95\% trên tập kiểm tra (\bootB{} lần lấy mẫu lại có hoàn lại các dòng, hạt giống \bootSeed{}, hai mô hình chấm trên cùng các dòng; Bảng~\ref{tab:extras-bootstrap-m5-m4}, Phụ lục). MAPE và RMSE của $\log$ giá tách M5 khỏi M4: thấp hơn ở cả năm phần, và trên tập kiểm tra hiệu MAPE là \bootMAPE{} điểm phần trăm (khoảng từ \bootMAPELo{} đến \bootMAPEHi). Hiệu MAE là $\pairDMAE$ USD trong kiểm định chéo (sai số chuẩn ghép cặp \pairSEMAE{}, M5 thấp hơn ở \pairBetterMAE{} trên 5 phần), nhưng khoảng trên tập kiểm tra (\bootMAELo{} đến $+\bootMAEHi$ USD) chứa 0; RMSE bằng USD nghiêng nhẹ về M4 (M5 thấp hơn chỉ ở \pairBetterRMSE{} phần) và khoảng cũng chứa 0. Vậy trên thang USD, vốn nhấn mạnh các viên đắt nhất, dữ liệu hiện có chưa đủ để tách M4 khỏi M5; M5 chỉ giảm sai số tương đối.
 
 \subsection{Tiêu chí thông tin trên cùng một thang}
 \label{sec:eval-ic}
-AIC và BIC chỉ so được giữa các mô hình có cùng biến phụ thuộc, mà M1 mô hình hoá giá còn M2 đến M5 mô hình hoá $\log$ giá. Nếu $z = \log y$ thì $f_Y(y) = f_Z(\log y)/y$, nên với $n$ viên huấn luyện
+AIC và BIC (công thức 8.28 và 8.29 của~\cite{bui2023phantichdulieu}) chỉ so được giữa các mô hình có cùng biến phụ thuộc, mà M1 mô hình hoá giá còn M2 đến M5 mô hình hoá $\log$ giá. Nếu $z = \log y$ thì $f_Y(y) = f_Z(\log y)/y$, nên với $n$ viên huấn luyện
 \begin{equation}
-    -2\log L_{\text{giá}} = -2\log L_{\log\text{ giá}} + 2\sum_{i=1}^{n}\log y_i .
+    -2\log L_{\text{giá}} = -2\log L_{\log\text{ giá}} + 2\sum_{i=1}^{n}\log y_i ,
     \label{eq:jacobian}
 \end{equation}
-\noindent Hàm \texttt{price\_scale\_criteria} trong \texttt{common.py} cộng $2\sum\log y_i$ vào AIC và BIC của M2 đến M5, với cùng quy ước $n\log(\mathrm{RSS}) + 2k$ và $n\log(\mathrm{RSS}) + k\log n$ trên tập huấn luyện (Bảng~\ref{tab:eval-ic}, nhỏ hơn là tốt hơn).
-
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{AIC và BIC trên thang giá ($k$ là số hệ số, $\Delta$ tính so với giá trị nhỏ nhất)}
-    \label{tab:eval-ic}
-    \input{generated/ic_table}
-\end{table}
-
-Cả hai tiêu chí xếp M5 $<$ M4 $<$ M3 $<$ M2 $<$ M1. M5 có thêm \mFiveFInterDfNum{} hệ số so với M4 nhưng BIC, tiêu chí phạt số hệ số nặng hơn, vẫn thấp hơn \mFourdBICp. Các con số giả định sai số có phân phối chuẩn với phương sai không đổi, điều mà mục~\ref{sec:eval-assume} cho thấy không thoả ở mô hình nào, và độ phân tán thay đổi theo giá mạnh nhất ở M1. Vì vậy nhóm đọc bảng này như một thứ tự, không coi các khoảng cách là bằng chứng chính xác. Thứ tự này khớp với RMSE của $\log$ giá của M2 đến M5; M1 không có độ đo đó.
+\noindent và hàm \texttt{price\_scale\_criteria} trong \texttt{common.py} cộng $2\sum\log y_i$ vào AIC và BIC của M2 đến M5 (Bảng~\ref{tab:eval-ic}, Phụ lục). Cả hai tiêu chí xếp M5 $<$ M4 $<$ M3 $<$ M2 $<$ M1; M5 có thêm \mFiveFInterDfNum{} hệ số so với M4 nhưng BIC, tiêu chí phạt số hệ số nặng hơn, vẫn thấp hơn \mFourdBICp. Các con số giả định sai số có phân phối chuẩn với phương sai không đổi, điều không thoả ở mô hình nào (mục~\ref{sec:eval-assume}), nên nhóm đọc chúng như một thứ tự, khớp với RMSE của $\log$ giá của M2 đến M5.
 
 \subsection{Kiểm tra giả định trên cả năm mô hình}
 \label{sec:eval-assume}
-Bảng~\ref{tab:eval-diag} và Hình~\ref{fig:eval-sd} gom các số đo phần dư trên tập huấn luyện. Tỉ số độ lệch chuẩn là độ lệch chuẩn lớn nhất chia cho nhỏ nhất của phần dư trong mười thập phân vị của giá trị khớp. % HAND: mười thập phân vị, models/results/m*.json diagnostics.sd_by_decile (10 giá trị)
-Phần dư của M1 tính bằng USD, của M2 đến M5 trên thang $\log$ (sai số tương đối), nên tỉ số của M1 đo một đại lượng khác.
+Các số đo phần dư của năm mô hình trên tập huấn luyện nằm ở Bảng~\ref{tab:eval-diag} và Hình~\ref{fig:eval-sd} (Phụ lục).
 
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{Phần dư trên tập huấn luyện của năm mô hình. Mọi p của Breusch-Pagan và Jarque-Bera nhỏ hơn $10^{-16}$; Jarque-Bera có 2 bậc tự do, Breusch-Pagan có số bậc tự do khác nhau giữa các mô hình}
-    \label{tab:eval-diag}
-    \begin{tabularx}{\textwidth}{X r r r r r}
-        \toprule
-        \textbf{Mô hình (thang phần dư)} & \textbf{\begin{tabular}[b]{@{}r@{}}Tỉ số\\độ lệch chuẩn\end{tabular}} & \textbf{\begin{tabular}[b]{@{}r@{}}Breusch-\\Pagan LM\end{tabular}} & \textbf{\begin{tabular}[b]{@{}r@{}}Bất\\đối xứng\end{tabular}} & \textbf{\begin{tabular}[b]{@{}r@{}}Độ nhọn\\dư\end{tabular}} & \textbf{\begin{tabular}[b]{@{}r@{}}Jarque-\\Bera\end{tabular}} \\
-        \midrule
-        M1 (USD) & \mOneSdRatio & \mOneBP & \mOneSkew & \mOneKurt & \mOneJB \\
-        M2 ($\log$ giá) & \mTwoSdRatio & \mTwoBP & \mTwoSkew & \mTwoKurt & \mTwoJB \\
-        M3 ($\log$ giá) & \mThreeSdRatio & \mThreeBP & \mThreeSkew & \mThreeKurt & \mThreeJB \\
-        M4 ($\log$ giá) & \mFourSdRatio & \mFourBP & \mFourSkew & \mFourKurt & \mFourJB \\
-        M5 ($\log$ giá) & \mFiveSdRatio & \mFiveBP & \mFiveSkew & \mFiveKurt & \mFiveJB \\
-        \bottomrule
-    \end{tabularx}
-\end{table}
+\paragraph{Kiểm định F tổng thể.}
+Với $H_0$: mọi hệ số góc bằng 0 (mục 7.7 của~\cite{bui2023phantichdulieu}), kiểm định F bác bỏ ở cả năm mô hình với $p < 10^{-16}$, kể cả khi dùng kiểm định Wald với HC3 (Bảng~\ref{tab:extras-overall-f}, Phụ lục). Với \nTrain{} dòng, kiểm định này chỉ xác nhận bốn biến đầu vào có liên hệ với giá; nó không phân biệt các mô hình.
 
 \paragraph{Dạng tuyến tính.}
-Phần dư của M1 cong theo giá dự đoán (mục~\ref{sec:m1}). Trên thang $\log$ quan hệ gần thẳng hơn nhiều nhưng chưa thẳng hẳn: kiểm định F của đường cong M4 so với đường thẳng M3 cho $F = \mFourFNonlin$, và kiểm định các tích của M5 cho $F = \mFiveFInter$. Với \nTrain{} dòng, hai kiểm định này chỉ cho biết các tác động khác 0, còn độ lớn của cái lợi được đo bằng kiểm định chéo.
+Phần dư của M1 cong theo giá dự đoán (mục~\ref{sec:m1}). Với M2 đến M5 (Hình~\ref{fig:resid-m2m5}), trung bình phần dư trong 20 nhóm giá trị khớp nằm giữa $\resGroupMinTwo$ và $+\resGroupMaxTwo$ ở M2 và giữa $\resGroupMinThree$ và $+\resGroupMaxThree$ ở M3, nhưng chỉ giữa $\resGroupMinFour$ và $+\resGroupMaxFour$ ở M4 và giữa $\resGroupMinFive$ và $+\resGroupMaxFive$ ở M5: đường cong spline sửa phần lớn độ cong còn lại, dù ở hai đầu cực vẫn lệch (mục~\ref{sec:m5}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{../models/figures/extras_residuals_m2_m5.pdf}
+    \caption{Phần dư của M2 đến M5 trên tập huấn luyện: theo logarit giá khớp, với trung bình của 20 nhóm (trên), và Q-Q plot (dưới)}
+    \label{fig:resid-m2m5}
+\end{figure}
 
 \paragraph{Tính độc lập.}
-Tệp dữ liệu không có cột định danh, thời gian hay nhóm (mục~\ref{sec:data}), nên giả định này không kiểm tra được cho mô hình nào.
+Tệp không có cột định danh, thời gian hay nhóm, nên không kiểm tra trực tiếp được. Nhóm kiểm tra một dạng phụ thuộc có thể có, coi các viên có cùng bốn đặc điểm là một cụm (\indCells{} cụm; \indShared\% số dòng huấn luyện nằm trong cụm có từ hai viên). Sai số chuẩn bền vững theo cụm lớn hơn sai số chuẩn HC3, trung vị \indRatioMedThree{} lần ở M3 và \indRatioMedFive{} lần ở M5 (lớn nhất \indRatioMax{} lần, ở $\log(\texttt{carat})$ của M3), nhưng không hệ số nào mất ý nghĩa ở mức 5\%: $|t|$ nhỏ nhất là \indWeakT{}, ở tích $\ell\times$Premium của M5 (Bảng~\ref{tab:extras-cluster-se}, Phụ lục). Durbin--Watson theo thứ tự dòng không có nghĩa ở đây: tệp gốc gần như đã sắp theo giá (\indSortedPct\% cặp dòng liền nhau có giá không giảm), nên hai dòng liền nhau giống nhau vì cách sắp xếp (với M3, Durbin--Watson là \indDwFile{} theo thứ tự tệp và \indDwRandom{} khi xáo trộn các dòng).
 
-\paragraph{Phương sai không đổi.}
-Tỉ số độ lệch chuẩn là \mOneSdRatio{} ở M1 (phần dư bằng USD) và từ \mThreeSdRatio{} đến \mTwoSdRatio{} ở M2 đến M5 (phần dư trên thang $\log$, thấp nhất ở M3); hai thang này đo hai đại lượng khác nhau. Trên thang $\log$, độ phân tán không còn tăng theo giá mà lớn hơn ở hai đầu và nhỏ nhất ở giữa. Breusch-Pagan vẫn bác bỏ phương sai không đổi ở cả năm mô hình, với p nhỏ hơn $10^{-16}$ (thống kê LM có số bậc tự do khác nhau nên không dùng để xếp hạng). % HAND: ngưỡng 1e-16, models/results/m*.json khoá diagnostics.breusch_pagan_p
-Nếu dạng hàm đúng, hệ số bình phương tối thiểu vẫn không chệch~\cite{bui2023phantichdulieu}, nhưng sai số chuẩn thông thường dựa trên giả thiết phương sai không đổi nên không còn đáng tin, vì vậy bảng hệ số của M1, M2, M3 có cột HC3 và M5 có kiểm định Wald dùng HC3. Các kiểm định F theo khối của M4 chưa có bản dùng HC3.
+\paragraph{Phương sai không đổi và phân phối chuẩn.}
+Trên thang $\log$, độ phân tán không còn tăng theo giá mà lớn hơn ở hai đầu và nhỏ nhất ở giữa (tỉ số độ lệch chuẩn giữa các thập phân vị từ \mThreeSdRatio{} đến \mTwoSdRatio{}, so với \mOneSdRatio{} của M1 bằng USD), nhưng Breusch--Pagan vẫn bác bỏ phương sai không đổi ở cả năm mô hình ($p < 10^{-16}$). % HAND: ngưỡng 1e-16, models/results/m*.json khoá diagnostics.breusch_pagan_p
+Sai số chuẩn thông thường vì thế không còn đáng tin, nên mọi kết luận về hệ số được kiểm lại với HC3 (bảng hệ số của M1 đến M3, Wald HC3 cho M5 và cho các kiểm định F). Q-Q plot cho thấy đuôi dày hơn phân phối chuẩn (độ nhọn dư từ \mTwoKurt{} đến \mFourKurt{} ở M2 đến M5) và Jarque--Bera bác bỏ ở cả năm mô hình; với số dòng lớn kiểm định bác bỏ cả lệch nhỏ, nhưng đuôi dày vẫn làm khoảng dự đoán theo phân phối chuẩn có độ phủ sai, nên khoảng của nhóm được xây từ phân vị của phần dư. Về cộng tuyến, VIF trong M1 và M2 không vượt \mTwoVifMax; với biến giả, VIF của từng cột (tới \mThreeVifMax{} ở M3) cao chỉ vì các cột của một hạng loại trừ nhau, nên nhóm dùng VIF tổng quát $\mathrm{GVIF}^{1/(2\,df)}$~\cite{fox1992}: lớn nhất \mThreeGvifAdjMax{} ở M3 (ở $\ell$; các khối hạng tới 1.02) và \mFiveGvifAdjMax{} ở M5 (khối tích $\ell\times\texttt{cut}$; các khối khác không quá 1.08). % HAND: 1.02 = max GVIF_adjusted của cut/color/clarity, models/results/m3.json gvif; 1.08 = gvif_adj lớn nhất của spline/cut/color/clarity, models/results/m5.json gvif
 
-\paragraph{Phân phối chuẩn và đa cộng tuyến.}
-Độ nhọn dư giảm từ \mOneKurt{} ở M1 xuống \mTwoKurt{} và \mThreeKurt{} ở M2, M3, rồi tăng lại ở M4 và M5. Jarque-Bera bác bỏ phân phối chuẩn ở cả năm mô hình. Với số dòng lớn kiểm định bác bỏ cả lệch nhỏ, nhưng đuôi dày vẫn làm một khoảng dự đoán theo phân phối chuẩn có độ phủ sai. Về cộng tuyến, VIF trong M1 và M2 không vượt \mTwoVifMax, và $\mathrm{GVIF}^{1/(2\,df)}$ lớn nhất của M3 là \mThreeGvifAdjMax{} (ở $\ell$, mục~\ref{sec:m3}). Ở M5 giá trị lớn nhất là \mFiveGvifAdjMax{}, ở khối tích $\ell\times\texttt{cut}$ (các khối khác không quá 1.08), điều chờ đợi vì các cột tích tương quan với $\ell$ và \texttt{cut}; nhóm đọc chúng qua Bảng~\ref{tab:m5cut}, không diễn giải từng hệ số. % HAND: 1.08 = gvif_adj lớn nhất của spline/cut/color/clarity, models/results/m5.json gvif
+\paragraph{Điểm ảnh hưởng.}
+Khoảng cách Cook~\cite{cook1977} lớn nhất của M2 đến M5 là \inflMaxD{}, với \inflShareMin\% đến \inflShareMax\% số dòng vượt ngưỡng quy ước $4/n$; ước lượng lại không có các dòng đó (chỉ để kiểm tra độ nhạy, không phải quy tắc làm sạch) không đổi dấu hệ số nào và không đổi thứ tự các mức hạng (Bảng~\ref{tab:extras-influence}, Phụ lục).
 
 \paragraph{Hiệu chỉnh theo mức giá.}
-Theo mười thập phân vị của giá thực, tỉ số giữa trung bình giá dự đoán ngoài phần (out-of-fold, tức dự đoán của mô hình không được huấn luyện trên dòng đó) và trung bình giá thực của M2 là \mTwoCalibFirst{} ở nhóm rẻ nhất và \mTwoCalibLast{} ở nhóm đắt nhất, của M3 là \mThreeCalibFirst{} và \mThreeCalibLast. % HAND: mười thập phân vị, calibration_by_actual_price_decile_out_of_fold trong m2.json, m3.json
-Hai mô hình dự đoán hơi cao ở các nhóm rẻ và hơi thấp ở các nhóm đắt, một phần vì chia nhóm theo giá thực; ở M5, khi chia theo giá dự đoán thì dấu ngược lại (mục~\ref{sec:m5}).
+Theo mười nhóm thập phân vị của giá dự đoán, tỉ số giữa trung bình giá dự đoán ngoài phần (out-of-fold) và trung bình giá thực nằm từ \calPredMinFive{} đến \calPredMaxFive{} ở M5, rộng hơn ở M2 và M3 (Bảng~\ref{tab:extras-calibration}, Phụ lục). Chia theo giá thực thì tỉ số cao ở nhóm rẻ nhất và thấp ở nhóm đắt nhất (M5: \calActFirstFive{} và \calActLastFive), nhưng một mô hình đúng hoàn toàn (mô phỏng) cũng cho \calSimFirst{} và \calSimLast{}, nên mẫu hình này phần lớn do cách chia nhóm.
 
 \paragraph{Khoảng dự đoán 95\%.} % HAND: mức 95%, app.py interval_bands
-Vì phần dư không chuẩn và độ phân tán thay đổi theo mức giá, khoảng dự đoán được xây từ dữ liệu. Nhóm chia giá dự đoán trên tập huấn luyện thành năm dải có số viên bằng nhau, và trong mỗi dải lấy phân vị 2.5\% và 97.5\% của phần dư trên thang $\log$. % HAND: năm dải, 2.5% và 97.5%, app.py interval_bands và eda/MODEL_DECISION.md mục How solid it is
-Khoảng của một viên là giá dự đoán (đã nhân hệ số Duan) nhân với $\exp$ của hai phân vị trong dải chứa nó; các phân vị được tính từ phần dư quanh chính giá dự đoán đó nên không bị lệch bởi hệ số Duan, và lấy từ phần dư trong mẫu của tập huấn luyện. Trên tập kiểm tra, khoảng chứa giá thực của \coverTwo{}\%, \coverThree{}\%, \coverFour{}\% và \coverFive{}\% số viên ở M2 đến M5 (Bảng~\ref{tab:cover}). Mỗi tỉ lệ có sai số lấy mẫu khoảng $\pm0.4$ điểm phần trăm (xấp xỉ nhị thức, $n = \nTest$), nên cả bốn phù hợp với mức 95\%. Theo từng dải giá dự đoán độ phủ nằm giữa \coverBandMin{}\% và \coverBandMax{}\% (mỗi dải khoảng 2\,150 viên, sai số lấy mẫu khoảng $\pm0.9$), và độ rộng trung bình của khoảng tăng từ vài trăm USD ở dải rẻ nhất lên hàng nghìn USD ở dải đắt nhất. % HAND: ±0.4 và ±0.9 là xấp xỉ nhị thức 1.96*sqrt(p(1-p)/n) với n = 10755 và khoảng 2150 viên mỗi dải; độ phủ, độ rộng: report/extra/results.json interval_coverage (cách tính của app.py interval_bands)
-
-\begin{table}[htbp]
-    \centering
-    \small
-    \caption{Khoảng dự đoán 95\% trên tập kiểm tra: độ phủ, khoảng giá trị theo năm dải giá dự đoán, tỉ lệ giá thực nằm dưới và trên khoảng, độ rộng trung bình}
-    \label{tab:cover}
-    \input{generated/coverage_table}
-\end{table}
-
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=0.8\textwidth]{figures/fig_resid_sd_by_decile}
-    \caption{Độ lệch chuẩn của phần dư theo thập phân vị của giá trị dự đoán trên tập huấn luyện: M1 tính bằng USD (trái), M2 đến M5 trên thang logarit (phải)}
-    \label{fig:eval-sd}
-\end{figure}
+Vì phần dư không chuẩn và độ phân tán thay đổi theo mức giá, khoảng dự đoán được xây từ dữ liệu: giá dự đoán trên tập huấn luyện được chia thành năm dải có số viên bằng nhau, và trong mỗi dải nhóm lấy phân vị 2.5\% và 97.5\% của phần dư trên thang $\log$; khoảng của một viên là giá dự đoán (đã nhân hệ số Duan) nhân với $\exp$ của hai phân vị trong dải chứa nó. % HAND: năm dải, 2.5% và 97.5%, app.py interval_bands và eda/MODEL_DECISION.md mục How solid it is
+Báo cáo, ứng dụng và kiểm thử dùng cùng một đoạn mã (\texttt{interval\_bands} và \texttt{predict\_interval} của \texttt{app.py}). Trên tập kiểm tra, khoảng chứa giá thực của \coverTwo\%, \coverThree\%, \coverFour\% và \coverFive\% số viên ở M2 đến M5 (Bảng~\ref{tab:cover}, Phụ lục); với $n = \nTest$, sai số lấy mẫu của mỗi tỉ lệ khoảng $\pm\coverHalfAll$ điểm phần trăm, nên cả bốn phù hợp với mức 95\%. Theo từng dải giá dự đoán, độ phủ từ \coverBandMin\% đến \coverBandMax\% (mỗi dải khoảng \coverBandN{} viên, sai số lấy mẫu khoảng $\pm\coverHalfBand$), và độ rộng của khoảng tăng từ vài trăm USD ở dải rẻ nhất lên hàng nghìn USD ở dải đắt nhất. % HAND: "vài trăm" và "hàng nghìn" USD: report/extra/results.json, interval_coverage.M*.bands[].mean_width_usd (cùng dải và phân vị như app.py; hai cách tính chỉ khác ở các viên nằm đúng trên một đầu khoảng)
+Độ phủ chung gần 95\% che một chỗ yếu: khoảng phủ thiếu ở các mức hạng ở hoặc gần hai đầu thang, nặng nhất ở \texttt{clarity} I1 (\covGroupNIOne{} viên kiểm tra, \covGroupMinIOne\% đến \covGroupMaxIOne\% tuỳ mô hình) và \texttt{cut} Fair (\covGroupMinFair\% đến \covGroupMaxFair\%; các mức khác ở Bảng~\ref{tab:extras-coverage-groups}, Phụ lục). Phân vị của phần dư được lấy theo dải giá dự đoán, không theo hạng, nên ở những mức có phần dư phân tán hơn mức chung, khoảng quá hẹp (suy luận, chưa kiểm định).
 
 \subsection{Giới hạn của việc đánh giá}
 \label{sec:eval-limits}
-Mọi con số đến từ một cách chia duy nhất, và tập kiểm tra chỉ là một mẫu. Trên thang USD, M4 và M5 chưa tách được (mục~\ref{sec:eval-metrics}), nên thứ tự của chúng có thể đổi với cách chia khác. Ngưỡng một sai số chuẩn không ghép cặp là ngưỡng thực dụng, không phải ngưỡng ý nghĩa thống kê. Với \nTrain{} dòng, các kiểm định F, Breusch-Pagan và Jarque-Bera chỉ cho biết một tác động hay một độ lệch khác 0; chúng chạy trên chính dữ liệu đã dùng để chọn dạng mô hình nên p chỉ có tính mô tả, và vì mọi p nhỏ hơn $10^{-16}$ nên hiệu chỉnh cho nhiều kiểm định không đổi kết luận nào. Các độ đo không nói gì về giá ngoài khoảng \priceMin{} đến \priceMax{} USD, và tập kiểm tra có \mFiveOutside{} viên có carat ngoài khoảng của tập huấn luyện. Ở hai đầu khoảng giá dự đoán mô hình lệch có hệ thống (mục~\ref{sec:m5}): M5 cho giá dự đoán vượt \priceMax{} USD ở \tailOutHiFive{} viên huấn luyện và \tailOutHiTestFive{} viên kiểm tra, và dưới \priceMin{} USD ở \tailOutLoFive{} và \tailOutLoTestFive{} viên. Trước khi cố định cách chia này, nhóm có chạy vài thử nhanh trên một cách chia khác (hạt giống 42); các quyết định thiết kế và mọi con số trong báo cáo đều đến từ kiểm định chéo trên tập huấn luyện của cách chia cuối cùng. % HAND: eda/MODEL_DECISION.md dòng 8 và dòng "Every number below comes from..."; xem lại câu này với nhóm trước khi nộp
-Dữ liệu được thu thập trong khoảng 2007 đến 2008 (mục~\ref{sec:data}), % HAND: năm thu thập, sections/02_du_lieu.tex dòng 7
-và các dòng có thể không độc lập với nhau, điều không kiểm tra được với các cột hiện có.
+Mọi con số đến từ một cách chia duy nhất; với cách chia khác, thứ tự của M4 và M5 trên thang USD có thể đổi, và ngưỡng một sai số chuẩn là ngưỡng thực dụng, không phải ngưỡng ý nghĩa thống kê. Các kiểm định chạy trên chính dữ liệu đã dùng để chọn dạng mô hình nên p chỉ có tính mô tả (các kiểm định F tổng thể và lồng nhau, Breusch--Pagan và Jarque--Bera đều có $p < 10^{-16}$, nên hiệu chỉnh cho nhiều kiểm định không đổi các kết luận đó; riêng $\delta$ của Premium ($p \approx \deltaPremiumP$) và các khoảng có một đầu sát 0 ở Bảng~\ref{tab:extras-delta-method} có thể không còn tách khỏi 0 sau hiệu chỉnh). Các độ đo không nói gì về giá ngoài khoảng của dữ liệu: tập kiểm tra có \mFiveOutside{} viên có carat ngoài khoảng của tập huấn luyện, và M5 cho giá dự đoán vượt \priceMax{} USD ở \tailOutHiFive{} viên huấn luyện và \tailOutHiTestFive{} viên kiểm tra, dưới \priceMin{} USD ở \tailOutLoFive{} và \tailOutLoTestFive{} viên. Trước khi cố định cách chia này, nhóm có chạy vài thử nhanh trên một cách chia khác (hạt giống 42); mọi quyết định và con số trong báo cáo đến từ cách chia cuối cùng. % HAND: eda/MODEL_DECISION.md dòng 8 và dòng "Every number below comes from..."; xem lại câu này với nhóm trước khi nộp
