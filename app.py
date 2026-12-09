@@ -1,4 +1,9 @@
-"""Streamlit interface for the five fitted diamond-price models."""
+"""Streamlit interface for the five fitted diamond-price models.
+
+A link can open the Predict tab on a given stone, for example
+http://localhost:8501/?model=M2&carat=1.5&cut=Ideal&color=E&clarity=VS1&sweep=color
+(the parameters are described in start_inputs).
+"""
 import base64
 import json
 import re
@@ -24,11 +29,14 @@ MODELS = {
 GRADES = {"cut": "Cut", "color": "Color", "clarity": "Clarity"}
 METRICS = {"MAE": "MAE (USD)", "RMSE": "RMSE (USD)", "R2": "R²", "MAPE": "MAPE (%)"}
 RESULTS = Path(__file__).resolve().parent / "models" / "results"
+EXTRAS = RESULTS / "extras.json"      # optional, written by models/evaluation_extras.ipynb
 TEAL = "#176B66"
 COPPER = "#B45D33"
 MIN_GROUP = 30
 ASSETS = Path(__file__).resolve().parent / "assets"
 DEFAULT_STONE = {"carat": 1.0, "cut": "Very Good", "color": "G", "clarity": "VS2"}
+DEFAULT_MODEL = "M4"
+SWEEPS = ["carat", *GRADES]           # options of the "Varying input" box
 CUSTOM = "Custom"
 # Each combination of three grades occurs at least MIN_GROUP times in the training part (a test checks it).
 PRESETS = {
@@ -42,6 +50,13 @@ PREMIUM = "Price change (%)"
 NEGATIVE_STONE = "M1 gives a negative price for this stone. This is a limit of regression on raw price."
 NEGATIVE_SWEEP = ("M1 gives a negative price at some levels in the chart below. "
                   "This is a limit of regression on raw price.")
+# Last sentence of the extrapolation warning, by the kind of reason (see extrapolation_reasons)
+MEANING = {
+    "stones": "The training part has no stones there, so these numbers rest only on the form of the model.",
+    "price": "No training stone has a price there, so these numbers rest only on the form of the model.",
+    "interval": ("No training stone has a price there, so this end of the interval rests only on the form "
+                 "of the model."),
+}
 DUMMY = re.compile(r"^(cut|color|clarity)(_|\[)")   # cut_Good (M3, M4) or cut[Good] (M5), not "lc x cut[...]"
 
 
@@ -64,7 +79,17 @@ def load_models():
 
 
 def predict(model, frame, models):
-    """Return USD, retaining M1's raw OLS prediction even if it is negative."""
+    """Return USD, retaining M1's raw OLS prediction even if it is negative.
+
+    Raises ValueError if a grade holds a level that is not in common.LEVELS. Without the check the
+    models would treat such a stone differently: M1 and M2 as grade code -1, M3 with an error, and
+    M4 and M5 as the lowest level.
+    """
+    for grade, levels in common.LEVELS.items():
+        unknown = ~frame[grade].isin(levels)             # also missing values
+        if unknown.any():
+            found = sorted(set(frame.loc[unknown, grade].astype(str)))
+            raise ValueError(f"{grade} must be one of {levels}, got {found}")
     results, m3, center, spline = models
     if model == "M3":
         return common.predict_usd(m3, frame)
@@ -117,6 +142,98 @@ def predict_interval(price, bands):
     return price * np.exp(pair[:, 0]), price * np.exp(pair[:, 1])
 
 
+def interval_coverage(path=None):
+    """Measured coverage of the 95% interval on the test part: {model: share of test stones whose price lies
+    inside their own interval}, from key interval_coverage_test of models/results/extras.json, written by
+    models/evaluation_extras.ipynb. Only M2 to M5 with a share between 0 and 1 are kept. The file is optional:
+    if it or the key is missing or unreadable, the result is empty and the app shows no coverage."""
+    path = EXTRAS if path is None else path
+    try:
+        saved = json.loads(path.read_text(encoding="utf-8"))["interval_coverage_test"]
+        shares = {model: saved[model] for model in MODELS if model != "M1" and model in saved}
+    except (OSError, ValueError, LookupError, TypeError):
+        return {}
+    return {model: float(share) for model, share in shares.items()
+            if isinstance(share, (int, float)) and not isinstance(share, bool) and 0 <= share <= 1}
+
+
+def level_coverage(path=None):
+    """Measured coverage of the 95% interval on the test stones of each grade level: {(grade, level): (n, {model:
+    share})}, n being the number of test stones of that level, from key interval_test_part.by_group of
+    models/results/extras.json (in percent there), written by models/evaluation_extras.ipynb. Only the levels of
+    common.LEVELS with n > 0 and the shares of M2 to M5 between 0 and 1 are kept (the key also has rows for all
+    stones, carat bands and price bands). As for interval_coverage, a missing or unreadable file or key gives an
+    empty result."""
+    path = EXTRAS if path is None else path
+    try:
+        rows = json.loads(path.read_text(encoding="utf-8"))["interval_test_part"]["by_group"]
+        rows = [row for row in rows if isinstance(row, dict)]
+    except (OSError, ValueError, LookupError, TypeError):
+        return {}
+    coverage = {}
+    for row in rows:
+        grade, level, n = row.get("group"), row.get("level"), row.get("n")
+        if not (isinstance(grade, str) and grade in GRADES and level in common.LEVELS[grade]
+                and type(n) is int and n > 0):
+            continue
+        shares = {model: float(row[model]) / 100 for model in MODELS if model != "M1" and model in row
+                  and isinstance(row[model], (int, float)) and not isinstance(row[model], bool)
+                  and 0 <= row[model] <= 100}
+        if shares:
+            coverage[(grade, level)] = (n, shares)
+    return coverage
+
+
+def under_covered(share, n):
+    """True if a coverage `share` measured on n test stones lies more than two binomial standard errors,
+    2·√(0.95·0.05/n), below 95% (the rule of models/evaluation_extras.ipynb, section 8.2)."""
+    return 0.95 - share > 2 * np.sqrt(0.95 * 0.05 / n)
+
+
+def under_covered_levels(model, stone, coverage):
+    """The cut, color and clarity levels of `stone` whose measured coverage with `model` is under_covered(), as
+    (share, grade, level), lowest share first. `coverage` is level_coverage(); M1 has no interval, so none."""
+    found = []
+    for grade in GRADES:
+        n, shares = coverage.get((grade, stone[grade]), (0, {}))
+        if model in shares and under_covered(shares[model], n):
+            found.append((shares[model], grade, stone[grade]))
+    return sorted(found)
+
+
+def join_words(items):
+    """'a', 'a and b', 'a, b and c'."""
+    return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} and {items[-1]}"
+
+
+def narrow_interval_note(coverage):
+    """Text of the Limits item of the About tab on under-covered grade levels (`coverage`: level_coverage()):
+    first the levels that are under_covered() with every model M2 to M5, with the range of their shares, then
+    those that are under-covered with some of the models only, each list in order of its lowest share. An empty
+    string if no level is under-covered."""
+    models = [model for model in MODELS if model != "M1"]
+    every, some = [], []
+    for (grade, level), (n, shares) in coverage.items():
+        flagged = [model for model in shares if under_covered(shares[model], n)]
+        if flagged == models:
+            every.append((min(shares.values()), max(shares.values()), f"{grade} {level}"))
+        elif flagged:
+            some.append((min(shares[model] for model in flagged), f"{grade} {level} ({', '.join(flagged)})"))
+    ranges = []
+    for low, high, name in sorted(every):
+        low, high = fmt_number(100 * low, 1), fmt_number(100 * high, 1)
+        span = f"{low}%" if low == high else f"{low}% to {high}%" + ("" if ranges else ", depending on the model")
+        ranges.append(f"{name} ({span})")
+    groups = ([f"with every model M2 to M5 for {join_words(ranges)}"] if ranges else []) + (
+        [f"with some models for {join_words([name for _, name in sorted(some)])}"] if some else [])
+    if not groups:
+        return ""
+    return ("The 95% interval is too narrow for some grade levels: on the test part, the share of their stones "
+            f"whose price lies inside it is more than two binomial standard errors below 95% {', and '.join(groups)}. "
+            "When a level of the chosen stone is this far below 95% for the chosen model, the Predict tab gives "
+            "its share next to the overall coverage.")
+
+
 def fmt_number(value, decimals=0):
     """Same style as the chart axes and the table: comma for thousands, point for decimals."""
     return f"{value:,.{decimals}f}"
@@ -138,6 +255,45 @@ def sweep_frame(variable, stone, train):
     frame = pd.DataFrame({**stone, variable: values})[common.FEATURES]
     frame.insert(0, "value", frame[variable])
     return frame
+
+
+def extrapolation_reasons(stone, price, interval, train):
+    """Where the prediction for `stone` leaves the training part, as (kind, sentence) pairs (an empty list if
+    it does not). Kind "stones": its carat lies outside the carat range of the training stones with the same
+    three grades, or no training stone has them. Kind "price": its predicted price leaves the range of
+    training prices, 326 to 18,823 USD. Kind "interval": the predicted price is inside that range, but one
+    end of its 95% interval (low, high; None for M1) is not."""
+    reasons = []
+    grades = {key: stone[key] for key in GRADES}
+    same_grades = train.loc[(train[list(grades)] == pd.Series(grades)).all(axis=1), "carat"]
+    if same_grades.empty:
+        reasons.append(("stones", "This combination of three grades does not occur in the training set."))
+    elif not same_grades.min() <= stone["carat"] <= same_grades.max():
+        reasons.append(("stones", "The chosen weight lies outside the observed range for this combination of three "
+                        f"grades ({fmt_number(same_grades.min(), 2)} to {fmt_number(same_grades.max(), 2)} ct)."))
+    lowest, highest = train["price"].min(), train["price"].max()
+    prices = f"the range of training prices ({fmt_number(lowest)} to {fmt_number(highest)} USD)"
+    if not lowest <= price <= highest:
+        reasons.append(("price", f"The predicted price lies {'below' if price < lowest else 'above'} {prices}."))
+    elif interval is not None and interval[0] < lowest:
+        reasons.append(("interval", f"The lower end of the 95% prediction interval lies below {prices}."))
+    elif interval is not None and interval[1] > highest:
+        reasons.append(("interval", f"The upper end of the 95% prediction interval lies above {prices}."))
+    return reasons
+
+
+def extrapolation_notes(stone, price, interval, train):
+    """The sentences of extrapolation_reasons(), without their kinds."""
+    return [sentence for _, sentence in extrapolation_reasons(stone, price, interval, train)]
+
+
+def extrapolation_warning(reasons):
+    """The warning for a non-empty list of extrapolation_reasons(): the sentences, then what they mean. A
+    reason of kind "stones" means that the training part has no such stones at all, so its last sentence
+    wins; with price reasons only, such stones exist, but none of them has that price."""
+    kinds = {kind for kind, _ in reasons}
+    meaning = MEANING[next(kind for kind in MEANING if kind in kinds)]
+    return f"**Extrapolation.** {' '.join(sentence for _, sentence in reasons)} {meaning}"
 
 
 def coefficient_table(result):
@@ -217,32 +373,59 @@ def show_chart(chart, height):
     st.altair_chart(chart, width="stretch", theme=None)
 
 
+def start_inputs(params, carat_range):
+    """Values of the Predict inputs when a session starts: the defaults, replaced by each valid query
+    parameter of the page address (`params`, e.g. st.query_params). Each parameter has the key of the
+    input it sets:
+
+        model    M1, M2, M3, M4 or M5
+        carat    a number inside carat_range, the carat range of the training part, rounded to 0.01
+        cut, color, clarity    a level of common.LEVELS, spelled as there (Very Good as Very+Good)
+        sweep    the varying input of the chart: carat, cut, color or clarity
+
+    A missing or invalid value leaves its input at the default, without a message.
+    """
+    start = {"model": DEFAULT_MODEL, **DEFAULT_STONE, "sweep": SWEEPS[0]}
+    for key, options in {"model": list(MODELS), **common.LEVELS, "sweep": SWEEPS}.items():
+        if params.get(key) in options:
+            start[key] = params.get(key)
+    try:
+        carat = round(float(params.get("carat")), 2)
+    except (TypeError, ValueError):     # missing or not a number
+        carat = np.nan
+    if carat_range[0] <= carat <= carat_range[1]:     # False for nan and inf
+        start["carat"] = carat
+    return start
+
+
 def apply_preset():
     """Copy the chosen sample stone into the four input widgets."""
     st.session_state.update(PRESETS.get(st.session_state.preset, {}))
 
 
 def prediction_tab(train, models):
-    for key, value in DEFAULT_STONE.items():
+    bounds = train.carat.agg(["min", "max"])
+    carat_range = (float(bounds["min"]), float(bounds["max"]))
+    # Only the first run of a session finds the inputs missing, so a link sets them once and the
+    # user's later changes stay. The app never writes to the address.
+    for key, value in start_inputs(st.query_params, carat_range).items():
         st.session_state.setdefault(key, value)
     to_custom = lambda: st.session_state.update(preset=CUSTOM)     # an edited preset is no longer that preset
     controls, result_panel = st.columns([0.9, 1.45], gap="medium")
     with controls.container(key="stone_inputs", border=True):
         st.subheader("Stone details")
         st.selectbox("Sample stone", [CUSTOM, *PRESETS], key="preset", on_change=apply_preset)
-        model = st.selectbox("Model", list(MODELS), index=3, key="model",
+        model = st.selectbox("Model", list(MODELS), key="model",
                              format_func=lambda key: f"{key} · {MODELS[key]}")
-        bounds = train.carat.agg(["min", "max"])
-        carat = st.number_input("Weight (carat)", min_value=float(bounds["min"]),
-                                max_value=float(bounds["max"]), step=0.01, key="carat", on_change=to_custom)
+        carat = st.number_input("Weight (carat)", min_value=carat_range[0],
+                                max_value=carat_range[1], step=0.01, key="carat", on_change=to_custom)
         grades = {key: st.selectbox(label, common.LEVELS[key], key=key, on_change=to_custom)
                   for key, label in GRADES.items()}
     stone = {"carat": carat, **grades}
 
     with result_panel.container(key="valuation", border=True):
-        same_grades = train.loc[(train[list(grades)] == pd.Series(grades)).all(axis=1), "carat"]
         summary = st.container()            # the price comes first on the page, before the chart choice
-        variable = st.selectbox("Varying input", ["carat", *GRADES], key="sweep",
+        variable = st.selectbox("Varying input", SWEEPS, key="sweep",
                                 format_func=lambda key: "Weight (carat)" if key == "carat" else GRADES[key])
         frame = sweep_frame(variable, stone, train)
         frame["price"] = predict(model, frame, models)
@@ -251,20 +434,31 @@ def prediction_tab(train, models):
             frame["low"], frame["high"] = predict_interval(frame["price"], interval_bands(model, models))
         point = frame[frame[variable] == stone[variable]]
         price = point.price.iloc[0]
+        interval = (point.low.iloc[0], point.high.iloc[0]) if has_interval else None
+        coverage = interval_coverage().get(model)
         with summary:
             with st.container(key="price_ticket"):
                 st.metric(f"Predicted price · {model}", f"{fmt_number(price, 2)} USD")
                 st.caption(f"{fmt_number(carat, 2)} ct  ·  {grades['cut']}  ·  {grades['color']}  ·  {grades['clarity']}")
                 if has_interval:
-                    st.caption(f"95% prediction interval from {fmt_number(point.low.iloc[0], 2)} to {fmt_number(point.high.iloc[0], 2)} USD")
+                    low, high = (fmt_number(end, 2) for end in interval)
+                    text = f"95% prediction interval from {low} to {high} USD"
+                    if coverage is not None:            # measured in models/evaluation_extras.ipynb
+                        text += f" · measured coverage over all test stones: {fmt_number(100 * coverage, 1)}%"
+                        # and that of each level of this stone where the interval is too narrow for this model
+                        for share, grade, level in under_covered_levels(model, stone, level_coverage()):
+                            text += f" · {grade} {level} test stones: {fmt_number(100 * share, 1)}%"
+                    st.caption(text)
+            reasons = extrapolation_reasons(stone, price, interval, train)
             if price < 0:
                 st.warning(NEGATIVE_STONE)
-            elif (frame.price < 0).any():
-                st.warning(NEGATIVE_SWEEP)
-            if same_grades.empty:
-                st.caption("This combination of three grades does not occur in the training set.")
-            elif not same_grades.min() <= carat <= same_grades.max():
-                st.caption("The chosen weight lies outside the observed range for this combination of three grades.")
+                if reasons:                 # the warning above comes first; the reasons stay as a note
+                    st.caption(" ".join(sentence for _, sentence in reasons))
+            else:
+                if reasons:
+                    st.warning(extrapolation_warning(reasons))
+                if (frame.price < 0).any():
+                    st.warning(NEGATIVE_SWEEP)
         if variable == "carat":
             carat_sweep_chart(frame, point, grades, has_interval)
         else:
@@ -488,12 +682,19 @@ def about_tab(results):
     st.markdown(
         "**Prediction interval.** For M2 to M5 the training stones are put in five bands of predicted price, "
         "and the 2.5% and 97.5% quantiles of the log residual in each band give the 95% interval for one stone "
-        "of that band. M1 has none, because its raw-price prediction can be negative.")
+        "of that band. M1 has none, because its raw-price prediction can be negative."
+        + (" The measured coverage shown next to the interval, the share of test stones whose price lies inside "
+           "their own interval, comes from `models/evaluation_extras.ipynb`." if interval_coverage() else ""))
+    prices = load_train()["price"]
+    narrow = narrow_interval_note(level_coverage())          # empty without models/results/extras.json
     st.markdown(
         "**Limits.**\n\n"
-        "- A stone whose weight lies outside the observed carat range for its three grades is an extrapolation.\n"
+        "- A stone whose weight lies outside the observed carat range for its three grades is an extrapolation, "
+        f"and so is a predicted price or interval outside the training prices ({fmt_number(prices.min())} to "
+        f"{fmt_number(prices.max())} USD). The Predict tab warns in both cases.\n"
         "- M1 can give negative prices for small, low-grade stones.\n"
-        "- Prices are those of the dataset, not current market prices.\n"
+        + (f"- {narrow}\n" if narrow else "")
+        + "- Prices are those of the dataset, not current market prices.\n"
         "- The test part was scored once, in the notebooks. This app never refits a model and never scores the test part.")
     st.markdown("**More.** The notebooks of each model are in `models/`, and the choice of the final model is "
                 "explained in `eda/MODEL_DECISION.md`.")
