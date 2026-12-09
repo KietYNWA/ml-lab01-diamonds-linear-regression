@@ -1,0 +1,22 @@
+% models/tables/tab_overall_f.tex, written by models/evaluation_extras.ipynb; rerun the notebook to update it.
+\begin{table}[htbp]
+\centering
+\small
+\caption{Kiểm định F tổng thể ($H_0$: mọi hệ số góc bằng 0) và kiểm định Wald dùng ma trận hiệp phương sai HC3 cho cùng giả thuyết, trên tập huấn luyện ($n$ = 43\,017)}
+\label{tab:extras-overall-f}
+\begin{tabular}{lrrrrrrr}
+\toprule
+ &  &  & \multicolumn{3}{c}{\textbf{Kiểm định $F$}} & \multicolumn{2}{c}{\textbf{Wald HC3}} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+\textbf{Mô hình} & \textbf{$k$} & \textbf{$R^2$} & \textbf{$F$} & \textbf{Bậc tự do} & \textbf{$p$} & \textbf{$W$} & \textbf{$p$} \\
+\midrule
+M1 & 5 & 0.9042 & 101\,536.9 & (4; 43\,012) & $<10^{-16}$ & 101\,667.7 & $<10^{-16}$ \\
+M2 & 5 & 0.9790 & 501\,806.8 & (4; 43\,012) & $<10^{-16}$ & 1\,499\,980.2 & $<10^{-16}$ \\
+M3 & 19 & 0.9825 & 134\,061.9 & (18; 42\,998) & $<10^{-16}$ & 1\,981\,380.0 & $<10^{-16}$ \\
+M4 & 49 & 0.9863 & 64\,509.5 & (48; 42\,968) & $<10^{-16}$ & 2\,690\,946.1 & $<10^{-16}$ \\
+M5 & 53 & 0.9869 & 62\,075.1 & (52; 42\,964) & $<10^{-16}$ & 2\,914\,858.5 & $<10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize\raggedright M1 dự đoán giá (USD), M2--M5 dự đoán log giá, nên $R^2$ của M1 tính trên giá, của M2--M5 trên log giá; hai thang không so sánh được. $k$: số hệ số kể cả hệ số chặn. $W$: thống kê Wald của cùng $H_0$ với ma trận hiệp phương sai HC3, so với phân phối $\chi^2$ với $k-1$ bậc tự do.\par}
+\end{table}
