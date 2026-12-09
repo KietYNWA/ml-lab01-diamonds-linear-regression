@@ -1,6 +1,6 @@
 \section{Phân công công việc}
 \label{sec:roles}
-% HAND: chép từ CONTRIBUTIONS.md và bảng "Who does what" của README.md; sửa cả ba nơi nếu phân công thay đổi. Nhóm xác nhận ai viết mục 3 và mục 7 rồi ghi vào bảng
+% HAND: các hàng của bảng chép từ bảng "Who does what" của README.md và bảng của CONTRIBUTIONS.md; danh sách chi tiết sau bảng theo mục "Lê Đình Minh Quân: details" của CONTRIBUTIONS.md (sửa cùng lúc); nếu phân công thay đổi thì sửa tất cả các nơi này cùng lúc. Nhóm xác nhận ai viết mục 3 và mục 7 rồi ghi vào bảng
 \noindent\begin{minipage}{\textwidth}
     \centering
     \footnotesize
@@ -15,7 +15,69 @@
         Nguyễn Quang Vinh & Hàm pipeline và kiểm định chéo trong \texttt{common.py}; M3. Báo cáo: mục 4. \\
         Trần Vinh Quang & M4; ứng dụng Streamlit (\texttt{app.py}, \texttt{assets/}, \texttt{.streamlit/}). Báo cáo: mục 6. \\
         Tạ Văn Đức & M5; video demo; \texttt{requirements.txt}; danh mục kiểm tra khi đóng gói. Báo cáo: mục 5, tài liệu tham khảo. \\
-        Lê Đình Minh Quân & M2 (xem lại và mở rộng bản đầu của Kiệt); \texttt{models/\allowbreak evaluation\_extras.ipynb} (kiểm định và chẩn đoán bổ sung); liên kết, độ phủ đo được, cảnh báo và kiểm tra đầu vào trong \texttt{app.py}; \texttt{tools/\allowbreak package\_submission.py} và bản đầu \texttt{SUBMISSION\_\allowbreak CHECKLIST.md}, \texttt{tools/run\_all.py} và \texttt{colab/}. Báo cáo: đọc lại lần cuối và sửa báo cáo. \\
+        Lê Đình Minh Quân & M2 (xem lại và mở rộng bản đầu của Kiệt); kiểm định và chẩn đoán bổ sung (\texttt{models/\allowbreak evaluation\_extras.ipynb}); độ phủ đo được, liên kết, mở rộng cảnh báo ngoại suy và kiểm tra đầu vào trong \texttt{app.py}, kèm 25 kiểm thử; công cụ tái lập và nộp bài (\texttt{tools/}, \texttt{colab/}, bản đầu của \texttt{SUBMISSION\_\allowbreak CHECKLIST.md}). Báo cáo: đọc lại lần cuối và sửa. Chi tiết ở ngay sau bảng. \\
         \bottomrule
     \end{tabularx}
 \end{minipage}\par
+
+\subsection*{Chi tiết phần việc của Lê Đình Minh Quân}
+{\footnotesize\setstretch{1.0}\setlength{\parindent}{0pt}\setlength{\parskip}{1pt}\setlength{\leftmargini}{1.4em}\setlength{\emergencystretch}{3em}%
+\makeatletter
+\def\@listi{\leftmargin\leftmargini\topsep\z@\partopsep\z@\parsep\z@\itemsep\z@}% danh sách gọn, chỉ trong nhóm này
+\clubpenalty\@M \@clubpenalty\@M \widowpenalty\@M % không để một dòng lẻ của một mục ở cuối hay đầu trang
+\newcommand*{\nhomviec}[1]{\par\addvspace{3pt}{\raggedright#1\par}\nobreak\@afterheading}% tiêu đề một nhóm việc; không ngắt trang ngay sau tiêu đề
+\makeatother
+\newcommand*{\chitiet}{\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}}%
+Bản đầu của notebook M2 do Kiệt viết. Các việc dưới đây thuộc pull request \#13 (9--10/12/2026; 66 tệp thay đổi, kể cả mã nguồn báo cáo Kiệt gửi ngày 9/12, gọi là bản nháp, commit nguyên trạng ở \texttt{a719137}); mục nào làm tiếp phần có sẵn của người khác thì ghi rõ. Công cụ AI đã dùng được khai báo ở mục~\ref{sec:ai}. % HAND: pull request #13 là nhánh quan/final-read-through; 66 tệp = git diff --shortstat 1b667db (gộp pull request #12) với cuối nhánh; bản nháp = report/ ở commit a719137 (37 tệp, trùng từng byte với bản Kiệt gửi ngày 9/12/2026)
+
+\nhomviec{\textbf{Mô hình M2} (\texttt{models/\allowbreak M2\_log\_price\_ols.ipynb}, \texttt{models/\allowbreak results/\allowbreak m2.json})}
+\begin{itemize}\chitiet
+\item Sửa khoảng dự đoán 95\% (phân phối $t$, thang $\log$) của viên ví dụ 1 carat, Ideal, G, VS2: hai đầu khoảng không còn nhân với hệ số Duan, vốn đưa về giá trung bình chứ không phải giá một viên; khoảng nay từ \mTwoExamplePiLo{} đến \mTwoExamplePiHi{} thay vì 3\,822 đến 6\,790 USD, các số khác đã lưu của M2 lệch tương đối dưới $10^{-9}$. % HAND: 3 822 và 6 790 = example_prediction.pi95_one_stone_usd của models/results/m2.json ở commit 1b667db; viên ví dụ = example_prediction.stone; 10^-9: đối chiếu m2.json ở 1b667db và ở cuối pull request #13 (166 số có ở cả hai: 164 số chênh lệch tương đối dưới 1e-9, lớn nhất 5.4e-10 ở p của Harvey-Godfrey; hai số còn lại là hai đầu khoảng)
+\item Thêm khoảng tin cậy 95\% theo HC3~\cite{mackinnon1985}; điểm ảnh hưởng (đòn bẩy, phần dư chuẩn hoá trong, khoảng cách Cook) và ước lượng lại khi bỏ các dòng vượt $4/n$, để xem độ co giãn và bước hạng đổi bao nhiêu.
+\item Hiệu chỉnh theo thập phân vị giá \emph{dự đoán} (ngoài phần) và mô phỏng M2 đúng hoàn toàn: theo giá thực vẫn có mẫu hình ở notebook 02 (cao ở nhóm rẻ, thấp ở nhóm đắt), theo giá dự đoán thì không.
+\item Đường dẫn tới \texttt{m1.json} và \texttt{m2.json} tính từ thư mục gốc của kho mã, không theo thư mục đang chạy; dòng người phụ trách ghi rõ ai viết bản đầu.
+\end{itemize}
+
+\nhomviec{\textbf{Kiểm định và chẩn đoán bổ sung} (\texttt{models/\allowbreak evaluation\_extras.ipynb}, \texttt{models/\allowbreak results/\allowbreak extras.json}, \texttt{models/\allowbreak tables/}, \texttt{models/\allowbreak figures/\allowbreak extras\_*})}
+\begin{itemize}\chitiet
+\item Đầu notebook dựng lại M1--M5 và dừng nếu hệ số nào khác kết quả đã lưu (lệch tối đa $4.9\times10^{-10}$). % HAND: rebuild.check.M1 "max |b - saved b|" của models/results/extras.json (4.94e-10)
+\item Hai bảng, đều kèm Wald dùng HC3: F tổng thể ($H_0$: mọi hệ số góc bằng 0) của năm mô hình và F lồng nhau M2 $\subset$ M3 $\subset$ M4 $\subset$ M5 (Bảng~\ref{tab:extras-overall-f} và~\ref{tab:extras-nested-f}). Mới là cặp M2 $\subset$ M3 và các Wald HC3 trừ của M4 $\subset$ M5; các F khác do notebook từng mô hình lưu, ở đây được kiểm lại cho khớp. % HAND: fit.F của models/results/m1.json đến m5.json, joint_tests.nonlinearity_vs_M3 của m4.json, joint_f_tests và joint_wald_hc3 "lc x cut" của m5.json, đều có ở commit 1b667db
+\item Bảng chọn biến tiến, lùi theo khối (notebook 02, mục 11), kèm F riêng phần ở mỗi bước (Bảng~\ref{tab:extras-selection}). % HAND: mục 11 = "## 11. Cross-check with the textbook's selection criteria (AIC, BIC, forward and backward selection)" của eda/02_Model_selection.ipynb; ảnh hưởng của M5 ở mục 14 của notebook này
+\item Đồ thị phần dư gộp, điểm ảnh hưởng của M2--M5 và ước lượng lại khi bỏ dòng có $D > 4/n$ (Hình~\ref{fig:resid-m2m5}, Bảng~\ref{tab:extras-influence}); trước đó có đồ thị phần dư của từng notebook, ảnh hưởng của M5 ở notebook 02.
+\item Tính độc lập: sai số chuẩn theo cụm (CR1; cụm là các viên có cùng bốn đặc điểm) của M3 và M5, so với HC3 (Bảng~\ref{tab:extras-cluster-se}); tệp gốc gồm 164 đoạn, mỗi đoạn sắp theo giá, nên Durbin--Watson theo thứ tự dòng đo cách sắp xếp chứ không đo tính độc lập, và không được dùng làm kiểm định. % HAND: 164 = independence.row_order."raw file".sorted_runs của models/results/extras.json
+\item Hiệu chỉnh theo thập phân vị giá dự đoán cho M2--M5, kèm mô phỏng một mô hình đúng hoàn toàn (Bảng~\ref{tab:extras-calibration}).
+\item Khoảng tin cậy theo phương pháp delta (HC3) cho mức chênh theo \texttt{cut} của M5: bản nháp đã tính bằng \texttt{report/\allowbreak extra/\allowbreak run\_all.py}; notebook tính lại, kiểm lại các phát biểu của bản nháp, thêm hiệu theo điểm phần trăm và xuất bảng ở 0.3, 0.5, 0.7, 1.0 và 1.5 carat (Bảng~\ref{tab:extras-delta-method}). % HAND: các cỡ carat = delta_method_m5.table_carats của models/results/extras.json; bản nháp: m5_cut_by_carat của report/extra/results.json ở commit a719137
+\item Ở các ô cuối, trên tập kiểm tra: độ phủ của khoảng 95\% của ứng dụng theo \texttt{cut}, \texttt{color}, \texttt{clarity} và nhóm carat (quá hẹp ở \texttt{clarity} I1, \texttt{cut} Fair; Bảng~\ref{tab:extras-coverage-groups}); tính lại độ phủ chung và theo năm dải giá dự đoán (bằng các hàm của \texttt{app.py}) và bootstrap hiệu M5 trừ M4 (hạt giống \bootSeed, thêm RMSE của $\log$ giá; Bảng~\ref{tab:extras-bootstrap-m5-m4}), mà bản nháp đã tính bằng \texttt{report/\allowbreak extra/\allowbreak run\_all.py} (hạt giống 20261127). % HAND: năm dải = interval_bands của app.py; 20261127 = bootstrap_test.seed của report/extra/results.json ở commit a719137 (bootstrap_test và interval_coverage)
+\item Chín bảng LaTeX có chú thích tiếng Việt, đều ở Phụ lục A, và ba hình \texttt{extras\_*} (báo cáo dùng Hình~\ref{fig:resid-m2m5}). % HAND: 9 = các tệp tab_*.tex trong models/tables/, đều được \input trong sections/09_phu_luc.tex; 3 = models/figures/extras_*.pdf (mỗi hình có thêm bản PNG)
+\end{itemize}
+
+\nhomviec{\textbf{Ứng dụng} (phần của Quân trong \texttt{app.py} và \texttt{tests/\allowbreak test\_app.py})}
+\begin{itemize}\chitiet
+\item Cạnh khoảng dự đoán 95\%: độ phủ đo được trên toàn bộ tập kiểm tra và, khi mức hạng của viên đang xem có độ phủ thấp hơn 95\% quá hai sai số chuẩn nhị thức, cả độ phủ của mức đó (ví dụ \texttt{clarity} I1 với M5: \covGroupIOneFive\%); thêm một dòng nêu tên các mức này vào mục \textit{Limits} của thẻ \textit{About}. % HAND: hai sai số chuẩn nhị thức = under_covered() của app.py (0.95 - share > 2*sqrt(0.95*0.05/n))
+\item Liên kết mở ứng dụng với một viên và một mô hình cho trước, ví dụ\newline \nolinkurl{?model=M2&carat=1.5&cut=Ideal&color=E&clarity=VS1&sweep=color}.
+\item Cảnh báo ngoại suy nêu lý do: hai ghi chú đã có (carat ngoài khoảng quan sát được của tổ hợp ba hạng; tổ hợp không có trong tập huấn luyện) nay thành một cảnh báo, in kèm khoảng carat đó; thêm lý do giá dự đoán hay một đầu của khoảng ra ngoài khoảng giá của tập huấn luyện (\priceMin{} đến \priceMax{} USD). % \priceMin và \priceMax lấy từ tệp gốc; bằng giá nhỏ nhất và lớn nhất của data/processed/diamonds_train.csv (đối chiếu ngày 10/12/2026); hai ghi chú cũ: app.py ở commit 1b667db, dòng 264 đến 267
+\item Kiểm tra đầu vào: \texttt{predict()} báo lỗi khi gặp mức hạng không có trong dữ liệu; trước đó mức như vậy bị đổi thành mã \mn{}1 (M1, M2) hoặc thành mức tham chiếu (M4, M5) mà không báo gì.
+\item 25 kiểm thử mới: bộ kiểm thử tăng từ 34 lên 59, tất cả đều đạt. % HAND: 34 = 19 (tests/test_app.py) + 15 (tests/test_common.py) ở commit 1b667db; 59 = 44 + 15 ở cuối pull request #13
+\end{itemize}
+
+\nhomviec{\textbf{Tái lập và nộp bài} (\texttt{tools/}, \texttt{colab/}, \texttt{SUBMISSION\_\allowbreak CHECKLIST.md})}
+\begin{itemize}\chitiet
+\item \texttt{tools/\allowbreak run\_all.py}: một lệnh chạy lại toàn bộ trong bản sao tạm của kho mã: kiểm tra dữ liệu, 8 notebook từ đầu, \texttt{make\_figures.py} (so \texttt{report/\allowbreak generated/}), kiểm thử, rồi so số của \texttt{models/\allowbreak results/*.json} với kho mã; \texttt{-{}-fresh} xoá trước kết quả và mô hình đã lưu trong bản sao để tính lại mọi số. Lần chạy \texttt{-{}-fresh} trước khi mở pull request \#13 đạt (4\,653 số, lệch tương đối tối đa $9\times10^{-11}$). % HAND: 8 notebook = NOTEBOOKS và OPTIONAL_NOTEBOOKS của tools/run_all.py; 4 653 và 9e-11 theo phần "Checks run before opening the PR" trong mô tả của pull request #13
+\item \texttt{tools/\allowbreak package\_submission.py}: dựng \texttt{Group 13.zip} (dữ liệu, mã, notebook, kiểm thử, PDF và mã nguồn báo cáo, video demo, \texttt{LINKS.md}), đối chiếu từng tệp với tệp gốc, và với \texttt{-{}-verify} chạy lại kiểm tra dữ liệu và kiểm thử trên bản đã giải nén.
+\item Bản đầu của \texttt{SUBMISSION\_\allowbreak CHECKLIST.md}, cho danh mục kiểm tra khi đóng gói do Đức phụ trách.
+\item \texttt{colab/}: notebook và hướng dẫn tiếng Anh, tiếng Việt để chạy \texttt{run\_all.py -{}-fresh} trên Colab (notebook đã chạy trên máy cá nhân, chưa chạy thử trên Colab). % HAND: "chưa ai chạy thử trên Colab", colab/HUONG_DAN_COLAB_vi.md dòng 13
+\item Thêm vào \texttt{README.md} các mục về những phần trên; sửa cách diễn đạt về hiệu chỉnh trong \texttt{eda/\allowbreak MODEL\_DECISION.md} và \texttt{eda/\allowbreak EDA\_\allowbreak findings.md}; thêm vào \texttt{.gitignore} các tệp sinh ra khi dựng.
+\end{itemize}
+
+\nhomviec{\textbf{Báo cáo} (\texttt{report/})}
+\begin{itemize}\chitiet
+\item Đọc lại lần cuối toàn bộ báo cáo, nêu rõ trình tự theo lưu ý của giảng viên: chọn biến, khớp, kiểm định t, F và kiểm tra phần dư, rồi mới diễn giải (M2 nay kiểm tra phần dư trước khi diễn giải, như M1).
+\item Mục~5.1 đổi tên thành ``So sánh năm mô hình theo từng tiêu chí'', và câu ``M5 đứng đầu'' của bản nháp nay viết là M5 có MAPE và RMSE của $\log$ giá thấp hơn các mô hình còn lại. % HAND: 5.1 = tiểu mục đầu của sections/05_ket_luan.tex (không có \label); tên và câu cũ: report/sections/05_ket_luan.tex dòng 4 và 5 ở commit a719137
+\item Đưa các kiểm định và chẩn đoán bổ sung vào báo cáo (mục 3, 4 và Phụ lục A); về kiểm định F, bản nháp đã in F tổng thể của M1, F của M3 $\subset$ M4 và M4 $\subset$ M5 cùng Wald HC3 của M4 $\subset$ M5. % HAND: bản nháp in F = 101 537 của M1 (mục 3.3), F = 399.7 và 450.7, Wald 1 315.0 (mục 3.6 và 3.7): report/ ở commit a719137
+\item Sửa hai chỗ: câu về hiệu chỉnh cho nhiều kiểm định nay chỉ nói về các kiểm định có $p < 10^{-16}$ và nêu riêng $\delta$ của Premium trong M5 ($p \approx \deltaPremiumP$; mục~\ref{sec:eval-limits}); chênh lệch \dmRel\% giữa Premium và Very Good ở 1.0 carat nay ghi là phần trăm giá của Very Good, kèm giá trị \dmPP{} điểm phần trăm (mục~\ref{sec:m5}). % HAND: ngưỡng 10^-16 như mục 4.5 (models/results/m*.json); 1.0 carat = delta_method_m5.premium_vs_very_good_1ct của models/results/extras.json; câu cũ: report/sections/04_danh_gia.tex dòng 139 và 03_thiet_ke_mo_hinh.tex dòng 229 ở commit a719137
+\item Thêm sáu tài liệu tham khảo (từ 9 lên 15), cập nhật mục~\ref{sec:app} và ảnh chụp ứng dụng, ghi số nhóm lên bìa. % HAND: 9 và 15 = số mục của report/references.bib ở commit a719137 (bản Kiệt gửi ngày 9/12/2026) và ở cuối pull request #13
+\item Phần thân (mục 1 đến 7) giảm từ 27 xuống 20 trang: văn bản được viết gọn và các bảng, hình chi tiết chuyển sang Phụ lục A; mục lục nay vừa một trang thay vì hai; thêm Phụ lục B (phân công công việc). % HAND: bản nháp (report/ ở commit a719137) dựng ra 31 trang: bìa, mục lục 2 trang, phần thân 27 trang, tài liệu tham khảo 1 trang; bản này: phần thân Trang 1 đến 20, mục lục 1 trang; số từ ngoài bảng và hình của mục 1 đến 7: 9 438 ở bản nháp, 8 099 ở bản này
+\item \texttt{report/\allowbreak make\_figures.py} đọc thêm \texttt{extras.json} và có 50 lệnh \texttt{assert} thay vì 22, dừng dựng báo cáo khi số liệu hay phát biểu được kiểm tra không còn đúng; ảnh PNG chỉ ghi lại khi điểm ảnh đổi. % HAND: 22 và 50 = số lệnh assert (đếm bằng mô-đun ast của Python) của report/make_figures.py ở commit a719137 và ở cuối pull request #13
+\item \texttt{make\_figures.py} chạy được trên Windows (in ra màn hình bằng UTF-8, ghi tệp với xuống dòng LF); \texttt{extra/\allowbreak run\_all.py} tự tìm thư mục gốc thay vì dùng đường dẫn Linux cố định, đọc và ghi UTF-8 với xuống dòng LF, và tìm ô notebook theo nội dung.
+\end{itemize}
+\par}
