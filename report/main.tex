@@ -1,0 +1,88 @@
+% ==============================================================================
+% BIỂU MẪU BÁO CÁO VÀ BÀI TẬP KHOA CÔNG NGHỆ THÔNG TIN - ĐH KHTN (ĐHQG-HCM)
+% Biên dịch bằng: XeLaTeX hoặc LuaLaTeX
+% ==============================================================================
+\documentclass[12pt,a4paper]{article}
+\usepackage{scrextend}
+\changefontsizes{13pt}
+
+% Nạp gói cấu hình chuẩn nhận diện FIT - HCMUS
+\usepackage{fit_hcmus}
+
+% Số liệu trong văn bản, tự sinh bởi make_figures.py
+\input{generated/numbers}
+
+% ==============================================================================
+% KHAI BÁO THÔNG TIN BÀI TẬP / ĐỒ ÁN
+% ==============================================================================
+\courseid{CSC14005}
+\coursename{HỌC MÁY}
+\reportsubtitle{BÁO CÁO LAB 01}
+\title{HỒI QUY TUYẾN TÍNH: DỰ~ĐOÁN GIÁ KIM CƯƠNG}
+\instructor{\begin{tabular}[t]{@{}l@{}}TS. Bùi Tiến Lên \\ ThS. Võ Nhật Tân\end{tabular}}
+\classid{24KHMT2}
+\academicyear{Học kỳ I, 2026 - 2027}
+
+% Khai báo danh sách sinh viên thực hiện
+\author{
+    \begin{tabular}{ll}
+        \textbf{MSSV} & \textbf{Họ và tên} \\
+        24127432 & Dương Anh Kiệt \\
+        24127591 & Nguyễn Quang Vinh \\
+        24127523 & Trần Vinh Quang \\
+        23127528 & Tạ Văn Đức \\
+        23127460 & Lê Đình Minh Quân
+    \end{tabular}
+}
+
+% ==============================================================================
+% CHỌN CHẾ ĐỘ HIỂN THỊ (PROJECT HOẶC ASSIGNMENT/LAB)
+% Đặt true nếu là Báo cáo đồ án (có trang bìa riêng, mục lục)
+% Đặt false nếu là Bài tập cá nhân / Lab ngắn gọn (dùng header đầu trang 1)
+% ==============================================================================
+\newif\ifisprojectreport
+\isprojectreporttrue % <--- ĐỔI THÀNH \isprojectreportfalse CHO BÀI TẬP NGẮN
+
+\begin{document}
+
+\ifisprojectreport
+    % --- CHẾ ĐỘ 1: BÁO CÁO ĐỒ ÁN MÔN HỌC (PROJECT REPORT) ---
+    \makecoverpage
+    
+    % Trang Mục lục (chỉ hiển thị số trang La Mã ở dưới, không có header)
+    \pagestyle{plain}
+    \pagenumbering{roman}
+    \tableofcontents
+    \newpage
+    % \listoffigures % Bỏ comment nếu bài viết có nhiều hình ảnh
+    % \listoftables  % Bỏ comment nếu bài viết có nhiều bảng biểu
+    
+    % Bắt đầu nội dung chính: Bật Header chuẩn và đánh số trang Ả Rập
+    \pagestyle{fancy}
+    \pagenumbering{arabic}
+\else
+    % --- CHẾ ĐỘ 2: BÀI TẬP THỰC HÀNH / LAB NGẮN (ASSIGNMENT / LAB) ---
+    \pagestyle{fancy}
+    \makeassignmentheader
+    \pagenumbering{arabic}
+\fi
+
+% ==============================================================================
+% CÁC CHƯƠNG MỤC NỘI DUNG (SECTIONS)
+% ==============================================================================
+\input{sections/01_bai_toan}
+\input{sections/02_du_lieu}
+\input{sections/03_thiet_ke_mo_hinh}
+\input{sections/04_danh_gia}
+\input{sections/05_ket_luan}
+\input{sections/06_ung_dung}
+\input{sections/07_su_dung_ai}
+
+% ==============================================================================
+% TÀI LIỆU THAM KHẢO (BIBLIOGRAPHY)
+% ==============================================================================
+\newpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

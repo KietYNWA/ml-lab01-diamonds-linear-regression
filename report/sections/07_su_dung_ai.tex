@@ -1,0 +1,14 @@
+% Ngắt trang trước tiêu đề nếu còn ít hơn khoảng 6 dòng
+\par\vskip 0pt plus 6\baselineskip\penalty -250\vskip 0pt plus -6\baselineskip
+\section{Sử dụng công cụ AI}
+\label{sec:ai}
+
+Đề bài cho phép dùng công cụ AI như tài liệu tham khảo, với điều kiện nội dung phải được xem lại và chỉnh cho đúng bài toán. Nhóm nêu rõ các công cụ đã dùng và việc đã giao cho chúng.
+% HAND: phần này mô tả việc dùng AI của phiên làm việc của Kiệt (kho mã, báo cáo, video); từng thành viên cần xác nhận hoặc bổ sung phần của mình trước khi nộp
+
+\begin{itemize}
+\item \textbf{Trợ lý lập trình Claude Code} (mô hình Claude của Anthropic). Dùng để viết và sửa mã của ứng dụng \texttt{app.py} (khoảng dự đoán 95\%, các biểu đồ, bảng so sánh, giao diện tiếng Anh), các kiểm thử trong \texttt{tests}, tệp \texttt{README.md}, và để soạn bản nháp của báo cáo này từ đề bài, các tệp kết quả và tài liệu \texttt{eda/}. Công cụ này cũng được dùng để rà soát báo cáo: đối chiếu từng yêu cầu của đề bài, kiểm tra các trích dẫn giáo trình với bản giáo trình của lớp, và soát lỗi số liệu, ký hiệu và cách diễn đạt.
+\item \textbf{VieNeu-TTS}, một mô hình tổng hợp giọng nói tiếng Việt chạy ngoại tuyến, cùng một chương trình nhận dạng chữ trên màn hình (rapidocr). Dùng để dựng video demo: giọng đọc lời bình do máy tổng hợp, còn kịch bản lời bình viết dựa trên nội dung của ứng dụng.
+\end{itemize}
+
+Những phần sau không do AI quyết định. Việc chọn năm mô hình, quy tắc làm sạch dữ liệu, cách chia 80/20 và việc chấm tập kiểm tra đúng một lần đều do nhóm đặt ra và được ghi trong \texttt{eda/MODEL\_DECISION.md} và \texttt{common.py}. Mọi con số trong báo cáo đến từ các tệp kết quả do các notebook ghi ra, được in vào báo cáo bằng \texttt{make\_figures.py}; chỗ nào gõ tay thì đã được đối chiếu lại với các tệp đó. Kết quả mà AI tạo ra đều được nhóm đọc, chạy lại hoặc kiểm tra bằng bộ kiểm thử trước khi dùng, và nhóm chịu trách nhiệm về toàn bộ nội dung nộp.
