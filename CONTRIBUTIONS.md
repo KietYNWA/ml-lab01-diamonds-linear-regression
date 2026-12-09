@@ -12,7 +12,7 @@ Work is split as in the "Who does what" table of `README.md`. The files of each 
 
 ## Lê Đình Minh Quân: details
 
-Pull request #13 (branch `quan/final-read-through`, 9 and 10 December 2026, 66 files changed). The 66 files include the LaTeX source of the report as Kiệt sent it on 9 December 2026, committed unchanged in `a719137` and called "the draft" below. The first version of the M2 notebook was written by Kiệt. Where an item continues work that another member had already done, the item says so.
+Pull request #13 (branch `quan/final-read-through`, 9 and 10 December 2026, 66 files changed). The 66 files include the LaTeX source of the report as Kiệt sent it on 9 December 2026, committed unchanged in `a719137` and called "the draft" below. Kiệt wrote the first M2 notebook. Quân reviewed and extended it, checked the five models against their saved results, and interpreted the additional diagnostics for the report. The entries below distinguish those changes from results already present in the model notebooks.
 
 ### Model M2 (`models/M2_log_price_ols.ipynb`, `models/results/m2.json`)
 
