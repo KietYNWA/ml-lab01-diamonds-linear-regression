@@ -93,7 +93,7 @@ The pipeline was saved with scikit-learn 1.9.1, SciPy 1.17.1, NumPy 2.4.6, panda
 | Nguyễn Quang Vinh | Shared module `common.py` (first version written by Kiệt: data, folds, metrics, smearing; Vinh is asked to read it and add the pipeline and CV helpers), M3, Evaluation section |
 | Trần Vinh Quang | M4, Streamlit app, Application section |
 | Tạ Văn Đức | M5, demo video, `requirements.txt`, packaging checklist, Conclusion, References |
-| Lê Đình Minh Quân | Reviewed and extended Kiệt’s first M2 notebook, checked the five models and interpreted the additional diagnostics. Revised the report, added coverage, direct links, extrapolation warnings and input checks to the app, and worked on the reproducibility tools, Colab notebook and first submission checklist. [Details](CONTRIBUTIONS.md#lê-đình-minh-quân-details). |
+| Lê Đình Minh Quân | M2 (review and extension of Kiệt's first version), `models/evaluation_extras.ipynb`, the app's links, measured coverage, warnings and input check, `tools/package_submission.py` and the first `SUBMISSION_CHECKLIST.md`, `tools/run_all.py` and `colab/`, the final read-through of the report and its fixes |
 
 ## Working together (Git)
 - `main` is always runnable. Work on a branch named `<name>/<topic>` (e.g. `vinh/common-module`) and open a pull request; one other person looks it over before merging.
