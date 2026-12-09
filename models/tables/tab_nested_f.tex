@@ -1,0 +1,20 @@
+% models/tables/tab_nested_f.tex, written by models/evaluation_extras.ipynb; rerun the notebook to update it.
+\begin{table}[htbp]
+\centering
+\small
+\caption{Kiểm định F lồng nhau giữa các mô hình liền nhau và kiểm định Wald dùng HC3 cho cùng các ràng buộc, trên log giá của tập huấn luyện}
+\label{tab:extras-nested-f}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Kiểm định $F$}} & \multicolumn{3}{c}{\textbf{Wald HC3}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\textbf{Cặp mô hình} & \textbf{$F$} & \textbf{Bậc tự do} & \textbf{$p$} & \textbf{$W$} & \textbf{$W/q$} & \textbf{$p$} \\
+\midrule
+M2 $\subset$ M3 & 609.2 & (14; 42\,998) & $<10^{-16}$ & 5\,591.3 & 399.4 & $<10^{-16}$ \\
+M3 $\subset$ M4 & 399.7 & (30; 42\,968) & $<10^{-16}$ & 11\,591.2 & 386.4 & $<10^{-16}$ \\
+M4 $\subset$ M5 & 450.7 & (4; 42\,964) & $<10^{-16}$ & 1\,315.0 & 328.8 & $<10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize\raggedright $H_0$: mô hình nhỏ là đủ. M2 $\subset$ M3: mã số nguyên của ba hạng được thay bằng biến giả; M3 $\subset$ M4: đường thẳng theo $\ell$ được thay bằng spline; M4 $\subset$ M5: thêm bốn cột $\ell\times$cut. $q$: số ràng buộc, bằng hiệu số hệ số của hai mô hình và bằng bậc tự do thứ nhất của $F$. $W$: thống kê Wald của cùng các ràng buộc với ma trận hiệp phương sai HC3 của mô hình lớn, so với phân phối $\chi^2$ với $q$ bậc tự do; $W/q$ cùng thang với $F$.\par}
+\end{table}

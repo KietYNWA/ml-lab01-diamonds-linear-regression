@@ -1,0 +1,27 @@
+% models/tables/tab_calibration_predicted.tex, written by models/evaluation_extras.ipynb; rerun the notebook to update it.
+\begin{table}[htbp]
+\centering
+\small
+\caption{Tỉ số giữa trung bình giá dự đoán ngoài phần (out-of-fold) và trung bình giá thực trong mười nhóm thập phân vị (nhóm 1 là 10\% số viên rẻ nhất), khi chia nhóm theo giá dự đoán ($\hat{y}$) và theo giá thực ($y$); kiểm định chéo 5 phần, hệ số Duan của từng phần}
+\label{tab:extras-calibration}
+\begin{tabular}{crrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{\textbf{M2}} & \multicolumn{2}{c}{\textbf{M3}} & \multicolumn{2}{c}{\textbf{M4}} & \multicolumn{2}{c}{\textbf{M5}} & \textbf{Mô phỏng} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-10}
+\textbf{Nhóm} & \textbf{$\hat{y}$} & \textbf{$y$} & \textbf{$\hat{y}$} & \textbf{$y$} & \textbf{$\hat{y}$} & \textbf{$y$} & \textbf{$\hat{y}$} & \textbf{$y$} & \textbf{$y$} \\
+\midrule
+1 & 0.935 & 1.032 & 0.944 & 1.032 & 1.002 & 1.074 & 1.004 & 1.071 & 1.060 \\
+2 & 0.973 & 1.026 & 0.967 & 1.025 & 0.981 & 1.020 & 0.983 & 1.019 & 1.017 \\
+3 & 1.076 & 1.023 & 1.063 & 1.009 & 1.011 & 0.970 & 1.007 & 0.972 & 0.993 \\
+4 & 1.067 & 1.076 & 1.062 & 1.071 & 1.012 & 1.021 & 1.012 & 1.020 & 1.017 \\
+5 & 1.026 & 1.047 & 1.024 & 1.040 & 0.983 & 0.999 & 0.982 & 0.999 & 1.012 \\
+6 & 1.022 & 1.048 & 1.016 & 1.040 & 1.000 & 1.018 & 1.000 & 1.017 & 1.014 \\
+7 & 0.985 & 1.014 & 0.988 & 1.003 & 1.013 & 1.036 & 1.012 & 1.034 & 1.023 \\
+8 & 0.972 & 0.993 & 0.986 & 0.997 & 1.035 & 1.031 & 1.032 & 1.029 & 1.008 \\
+9 & 0.971 & 0.979 & 0.972 & 0.984 & 0.986 & 1.001 & 0.987 & 1.002 & 0.999 \\
+10 & 1.010 & 0.974 & 1.005 & 0.977 & 0.986 & 0.962 & 0.988 & 0.965 & 0.980 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize\raggedright Cột $\hat{y}$: chia nhóm theo giá dự đoán; cột $y$: chia nhóm theo giá thực (cách của notebook M2, M3 và notebook 02). \emph{Mô phỏng}: một mô hình đúng hoàn toàn (giá trị khớp của M5 cộng phần dư của M5 lấy lại ngẫu nhiên, trung bình 20 lần), chia theo giá thực; độ lệch ở hai đầu của nó chỉ do cách chia nhóm.\par}
+\end{table}

@@ -1,0 +1,20 @@
+% models/tables/tab_bootstrap_m5_m4.tex, written by models/evaluation_extras.ipynb; rerun the notebook to update it.
+\begin{table}[htbp]
+\centering
+\small
+\caption{Hiệu M5 trừ M4 (âm: M5 thấp hơn M4). Kiểm định chéo: trung bình $\pm$ sai số chuẩn ghép cặp và số phần M5 thấp hơn. Tập kiểm tra: ước lượng điểm và khoảng bootstrap 95\%}
+\label{tab:extras-bootstrap-m5-m4}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Độ đo} & \textbf{Kiểm định chéo} & \textbf{Tập kiểm tra} \\
+ & \textbf{(5 phần)} & \textbf{[khoảng bootstrap 95\%]} \\
+\midrule
+MAPE (điểm phần trăm) & −0.251 $\pm$ 0.009 (5/5) & −0.197 [−0.241; −0.152] \\
+RMSE của log giá & −0.0024 $\pm$ 0.0001 (5/5) & −0.0014 [−0.0019; −0.0009] \\
+MAE (USD) & −2.13 $\pm$ 0.98 (4/5) & −2.25 [−5.82; +1.28] \\
+RMSE (USD) & +3.18 $\pm$ 3.23 (1/5) & +7.76 [−1.72; +17.03] \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize\raggedright Bootstrap ghép cặp: 2\,000 mẫu lấy lại có hoàn lại các dòng của tập kiểm tra (hạt giống 20261209), cả hai mô hình chấm trên cùng các dòng; khoảng phân vị 2.5\% và 97.5\%. Không chọn gì bằng tập kiểm tra.\par}
+\end{table}
