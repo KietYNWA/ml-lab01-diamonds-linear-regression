@@ -4,7 +4,7 @@ CSC14005 – Machine Learning, class 24KHMT2. We predict the price of a diamond 
 
 | Deliverable | Where |
 |---|---|
-| **Demo video** (about 2 min 40 s, Vietnamese voice-over and subtitles) | https://drive.google.com/file/d/1c77lviLXW00UsknVe4gWhsVVuKB1H_jZ/view?usp=drive_link |
+| **Demo video** (about 2 min 40 s, Vietnamese voice-over and subtitles) | https://drive.google.com/drive/folders/1tkfhj4DXDow30k8pR0M2uonOEHaXqt7t |
 | **Source code** | this repository: https://github.com/KietYNWA/ml-lab01-diamonds-linear-regression |
 | **Dataset** | `data/raw/diamonds_openml_42225.csv` (raw) and `data/processed/` (cleaned train and test files), both in this repository |
 | **Environment file** | `requirements.txt` (exact versions) |
