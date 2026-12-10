@@ -65,7 +65,7 @@ The app loads M3's fitted pipeline. For M1, M2, M4 and M5 it reads the fitted co
 | `eda/02_Model_selection.ipynb` | How the five models were chosen (cross-validation on the training part) |
 | `eda/EDA_findings.md`, `eda/MODEL_DECISION.md` | Short summaries with the numbers; read these first |
 | `models/M1_…ipynb` to `models/M5_…ipynb` | One notebook per model: fit, diagnostics, CV, test score (scored once) |
-| `models/results/m1.json` to `m5.json`, `m3.joblib`, `models/m4.joblib` | Saved results and fitted models used by the app |
+| `models/results/m1.json` to `m5.json`, `models/results/m3.joblib`, `models/m4.joblib` | Saved results and fitted models used by the app |
 | `models/evaluation_extras.ipynb`, `models/results/extras.json`, `models/tables/`, `models/figures/extras_*` | Tests and checks of the five fitted models that the report needs and no model notebook keeps (it rebuilds M1 to M5 and stops if a coefficient differs from the saved one): overall and nested F tests with HC3 versions, the forward and backward selection of notebook 02 as one table, residual and influence plots of M2 to M5, calibration by predicted price, an independence probe, delta-method intervals for the cut effects of M5 and, on the test part (read once, in the last cells), the coverage of the app's 95% interval and a bootstrap of M5 − M4. Every number goes to `extras.json`, nine LaTeX tables for the report to `models/tables/`, three figures (PNG and PDF) to `models/figures/`. Owner: Quân |
 | `app.py`, `assets/`, `.streamlit/` | The Streamlit app |
 | `tests/` | Unit tests for the data files, the metrics and the app's predictions, links, interval coverage, warnings and input check |
