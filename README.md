@@ -10,7 +10,7 @@ CSC14005 – Machine Learning, class 24KHMT2. We predict the price of a diamond 
 | **Environment file** | `requirements.txt` (exact versions) |
 | **Report (PDF)** | submitted on Moodle with the zip file |
 
-<!-- TO DECIDE before submitting: the GitHub repository is currently PRIVATE (checked with `gh repo view`), so the source-code link above does not open for the graders. Make the repository public, or replace that row with 'complete source code in the submission archive'. -->
+<!-- Repository visibility: private until the submission date; it is set to public before submitting, so that the source-code link above opens. -->
 
 Dataset: `diamonds` (ggplot2 / OpenML 42225), 53,940 rows. After cleaning, 53,772 rows remain, split 80/20 into 43,017 for training and 10,755 for testing (seed 20261127).
 
