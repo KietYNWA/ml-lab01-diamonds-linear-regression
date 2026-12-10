@@ -1,6 +1,6 @@
 # Contribution log
 
-Work is split as in the "Who does what" table of `README.md`. The files of each part are the ones listed there. AI tools used in this work are declared in section 7 of the report.
+Work is split as in the "Team" table of `README.md`. The files of each part are the ones listed there. AI tools used in this work are declared in section 7 of the report.
 
 | Name | Part | Files and deliverables |
 | ---- | ---- | ---------------------- |
