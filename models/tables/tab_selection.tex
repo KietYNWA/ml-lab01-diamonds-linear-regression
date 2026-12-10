@@ -1,0 +1,26 @@
+% models/tables/tab_selection.tex, written by models/evaluation_extras.ipynb; rerun the notebook to update it.
+\begin{table}[htbp]
+\centering
+\small
+\caption{Chọn biến tiến và lùi theo khối (giáo trình, mục 8.4.1) trên log giá của tập huấn luyện, với AIC, BIC và kiểm định F riêng phần của khối được thêm hoặc bỏ ở mỗi bước (notebook 02, mục 11)}
+\label{tab:extras-selection}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Bước} & \textbf{$k$} & \textbf{AIC} & \textbf{BIC} & \textbf{$F$} & \textbf{Bậc tự do} & \textbf{$p$} \\
+\midrule
+\multicolumn{7}{l}{\emph{Chọn tiến, bắt đầu từ mô hình chỉ có hệ số chặn}} \\
++carat & 2 & −115\,147.8 & −115\,130.4 & 597\,565.28 & (1; 43\,015) & $<10^{-16}$ \\
++clarity & 9 & −143\,327.4 & −143\,249.4 & 5\,688.88 & (7; 43\,008) & $<10^{-16}$ \\
++color & 15 & −170\,395.1 & −170\,265.1 & 6\,283.27 & (6; 43\,002) & $<10^{-16}$ \\
++cut & 19 & −172\,943.9 & −172\,779.2 & 658.29 & (4; 42\,998) & $<10^{-16}$ \\
++depth (dừng) & 20 & −172\,943.7 & −172\,770.3 & 1.77 & (1; 42\,997) & 0.184 \\
+\midrule
+\multicolumn{7}{l}{\emph{Chọn lùi, bắt đầu từ mô hình có cả sáu khối}} \\
+−table & 20 & −172\,943.7 & −172\,770.3 & 1.13 & (1; 42\,996) & 0.289 \\
+−depth & 19 & −172\,943.9 & −172\,779.2 & 1.77 & (1; 42\,997) & 0.184 \\
+−cut (dừng) & 15 & −170\,395.1 & −170\,265.1 & 658.29 & (4; 42\,998) & $<10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize\raggedright AIC $= n\log(\mathrm{RSS}/n) + 2k$ và BIC $= n\log(\mathrm{RSS}/n) + k\log n$ như notebook 02; cộng $n\log n$ để được quy ước $n\log(\mathrm{RSS})$ của (8.28), (8.29). Khối carat là $\log(\mathrm{carat})$ đã trừ trung bình (đường thẳng); cut, color, clarity là các biến giả. $F$: kiểm định F riêng phần của khối được thêm hoặc bỏ ($H_0$: mọi hệ số của khối bằng 0), với bậc tự do (số hệ số của khối; $n-k$ của mô hình lớn hơn). (dừng): bước có tiêu chí thấp nhất trong các bước còn lại; nó làm AIC và BIC tăng nên không được thực hiện và quá trình dừng. Mọi bước khác đều được thực hiện; AIC và BIC chọn cùng các bước.\par}
+\end{table}

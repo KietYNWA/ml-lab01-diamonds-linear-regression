@@ -19,3 +19,20 @@ venv*/
 *.log
 *.runlog
 data/raw/_openml_cache/
+
+# Submission archive and demo video: built or recorded locally, never committed (SUBMISSION_CHECKLIST.md)
+*.zip
+*.mp4
+run_all_report.md
+
+# LaTeX build of the report (README, "Report"): the build folder and the by-products of XeLaTeX and BibTeX
+report/build/
+# a PDF compiled next to main.tex: the report goes into the archive only through package_submission.py --report
+report/*.pdf
+*.aux
+*.bbl
+*.blg
+*.out
+*.toc
+*.xdv
+*.synctex.gz

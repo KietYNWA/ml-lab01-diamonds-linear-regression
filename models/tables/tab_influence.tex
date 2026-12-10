@@ -1,0 +1,33 @@
+% models/tables/tab_influence.tex, written by models/evaluation_extras.ipynb; rerun the notebook to update it.
+\begin{table}[htbp]
+\centering
+\small
+\caption{Điểm ảnh hưởng của M2--M5 trên tập huấn luyện (đòn bẩy, phần dư chuẩn hoá trong, khoảng cách Cook) và thay đổi của các hệ số chính khi ước lượng lại không có các dòng có $D > 4/n$}
+\label{tab:extras-influence}
+\begin{tabular}{llrrrl}
+\toprule
+\textbf{Mô hình} & \textbf{$k$} & \textbf{Đòn bẩy lớn nhất} & \textbf{$|r|$ lớn nhất} & \textbf{$D$ lớn nhất} & \textbf{Số dòng $D > 4/n$} \\
+\midrule
+M2 & 5 & 0.0005 & 10.89 & 0.0082 & 2\,405 (5.6\%) \\
+M3 & 19 & 0.0026 & 14.59 & 0.0265 & 2\,204 (5.1\%) \\
+M4 & 49 & 0.4809 & 16.53 & 0.0171 & 2\,004 (4.7\%) \\
+M5 & 53 & 0.4812 & 16.05 & 0.0348 & 2\,085 (4.8\%) \\
+\midrule
+\textbf{Mô hình} & \multicolumn{2}{l}{\textbf{Hệ số (thang log)}} & \textbf{Đầy đủ} & \textbf{Bỏ $D > 4/n$} & \textbf{Thay đổi} \\
+\midrule
+M2 & \multicolumn{2}{l}{$\log(\mathrm{carat})$ (độ co giãn)} & 1.8773 & 1.8933 & +10.1 SE \\
+ & \multicolumn{2}{l}{bước cut} & 0.0318 & 0.0295 & −3.2 SE; −0.2 điểm \% \\
+ & \multicolumn{2}{l}{bước color} & 0.0779 & 0.0756 & −5.2 SE; −0.2 điểm \% \\
+ & \multicolumn{2}{l}{bước clarity} & 0.1228 & 0.1203 & −4.6 SE; −0.3 điểm \% \\
+M3 & \multicolumn{2}{l}{$\log(\mathrm{carat})$ (độ co giãn)} & 1.8835 & 1.8964 & +8.8 SE \\
+ & \multicolumn{2}{l}{color: H} & 0.2610 & 0.2701 & +2.7 SE; +1.2 điểm \% \\
+ & \multicolumn{2}{l}{clarity: IF} & 1.1155 & 1.0923 & −2.2 SE; −7.0 điểm \% \\
+M4 & \multicolumn{2}{l}{color: G} & 0.3400 & 0.3518 & +3.8 SE; +1.7 điểm \% \\
+ & \multicolumn{2}{l}{clarity: IF} & 1.0952 & 1.0695 & −2.8 SE; −7.6 điểm \% \\
+M5 & \multicolumn{2}{l}{color: G} & 0.3403 & 0.3540 & +4.4 SE; +1.9 điểm \% \\
+ & \multicolumn{2}{l}{clarity: IF} & 1.0941 & 1.0711 & −2.5 SE; −6.8 điểm \% \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize\raggedright Phần trên: đòn bẩy trung bình bằng $k/n$; $r$ là phần dư chuẩn hoá trong; $D$ là khoảng cách Cook. Phần dưới: hệ số trên thang log khi ước lượng trên mọi dòng (đầy đủ) và khi bỏ các dòng có $D > 4/n$: độ co giãn theo carat (M2, M3), các bước hạng (M2), và với M3--M5 biến giả thay đổi nhiều nhất tính theo sai số chuẩn HC3 của lần ước lượng đầy đủ cùng biến giả thay đổi nhiều nhất tính theo điểm phần trăm. Thay đổi tính bằng sai số chuẩn HC3 (SE) và, với các hệ số đọc như phần trăm, bằng điểm phần trăm (điểm \%) của $100(e^{b}-1)$. Việc bỏ dòng chỉ là kiểm tra độ nhạy, không phải quy tắc làm sạch.\par}
+\end{table}

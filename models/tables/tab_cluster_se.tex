@@ -1,0 +1,25 @@
+% models/tables/tab_cluster_se.tex, written by models/evaluation_extras.ipynb; rerun the notebook to update it.
+\begin{table}[htbp]
+\centering
+\small
+\caption{Sai số chuẩn bền vững theo cụm (CR1, cụm là các viên có cùng carat, cut, color, clarity) so với sai số chuẩn HC3, cho các hệ số của M3 và các hệ số ngoài spline của M5}
+\label{tab:extras-cluster-se}
+\begin{tabular}{llrrrrr}
+\toprule
+\textbf{Mô hình} & \textbf{Khối hệ số} & \textbf{Số hệ số} & \multicolumn{3}{c}{\textbf{SE theo cụm / SE HC3}} & \textbf{$|t|$ nhỏ nhất} \\
+\cmidrule(lr){4-6}
+ &  &  & \textbf{nhỏ nhất} & \textbf{trung vị} & \textbf{lớn nhất} & \textbf{(SE theo cụm)} \\
+\midrule
+M3 & $\log(\mathrm{carat})$ & 1 & 1.99 & 1.99 & 1.99 & 644.90 \\
+ & cut (biến giả) & 4 & 1.13 & 1.14 & 1.16 & 12.74 \\
+ & color (biến giả) & 6 & 1.47 & 1.57 & 1.73 & 26.47 \\
+ & clarity (biến giả) & 7 & 1.13 & 1.16 & 1.24 & 39.36 \\
+M5 & cut (biến giả) & 4 & 1.06 & 1.06 & 1.07 & 6.03 \\
+ & color (biến giả) & 6 & 1.30 & 1.32 & 1.43 & 29.74 \\
+ & clarity (biến giả) & 7 & 1.11 & 1.12 & 1.16 & 44.15 \\
+ & $\ell\times$cut & 4 & 1.02 & 1.03 & 1.03 & 2.09 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize\raggedright Tập huấn luyện có 12\,620 cụm cho 43\,017 dòng. Hệ số nhân hiệu chỉnh mẫu nhỏ $G/(G-1)\cdot(n-1)/(n-k)$.\par}
+\end{table}
